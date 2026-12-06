@@ -33,6 +33,8 @@ button{font:inherit;cursor:pointer}
 .chip.on{background:var(--accent)}
 .big{display:block;width:100%;margin-top:calc(var(--u)*7);border:0;border-radius:99px;padding:calc(var(--u)*4) 0;font-size:calc(var(--u)*7);font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);background:linear-gradient(#92d12f,#74ae1c);box-shadow:0 calc(var(--u)*1) 0 #5a8a12;text-transform:uppercase;letter-spacing:.03em}
 .big:active{transform:translateY(2px);box-shadow:0 calc(var(--u)*.4) 0 #5a8a12}
+.cust{display:inline-flex;align-items:center;gap:calc(var(--u)*2);font-size:calc(var(--u)*4.8);font-weight:700;color:#333}
+.cust input{width:calc(var(--u)*20);border:2px solid #333;border-radius:calc(var(--u)*2.5);padding:calc(var(--u)*1.8) calc(var(--u)*2.5);font:inherit;font-size:calc(var(--u)*5);background:#fff;text-align:center;-webkit-user-select:text;user-select:text}
 #addP{border:2px dashed #666;background:transparent;border-radius:calc(var(--u)*2.5);width:100%;padding:calc(var(--u)*2);font-size:calc(var(--u)*4.6);color:#444}
 </style>
 <h1>Speed <span>Draw</span></h1>
@@ -331,23 +333,23 @@ var TF={pencil:1,pen:.7,brush:.4},RM={pencil:1,pen:2,brush:3,eraser:2,spray:3};
 function radius(){return Math.max(.75,baseDia()/2*(RM[tool]||1))}
 function effOp(){return Math.min(1,Math.max(.01,opF*(TF[tool]||1)))}
 var Dm=new Float32Array(W*W),simg=sctx.createImageData(W,W),dimg=null,baseImg=null;
-var SR=1,SLW=1.5,SEO=1,SS=1,SCOL=[0,0,0],SERASE=false;
+var SR=1,SLW=1.5,SEO=1,SS=1,PT=0,SCOL=[0,0,0],SERASE=false;
 /* alpha (0..1) of a pixel at distance d from the stroke path, for the 6 tips.
    tip0 solid | tip1 flat, follows opacity | tip2 solid outline | tip3 solid edge, centre follows opacity
    tip4 solid centre, edge follows opacity | tip5 outline that follows opacity */
 function profA(d){
  var cov=SR+.5-d;if(cov<=0)return 0;if(cov>1)cov=1;
  var t=d/SR;if(t>1)t=1;
- switch(tip){
+ switch(PT){
   case 0:return SS*cov;
   case 1:return SEO*cov;
-  case 2:case 5:{var rb=d-(SR-SLW)+.5;rb=rb<0?0:rb>1?1:rb;return (tip===2?SS:SEO)*cov*rb}
+  case 2:case 5:{var rb=d-(SR-SLW)+.5;rb=rb<0?0:rb>1?1:rb;return (PT===2?SS:SEO)*cov*rb}
   case 3:return (SEO+(SS-SEO)*t)*cov;
   default:return (SS-(SS-SEO)*t)*cov;
  }
 }
 function beginStroke(){
- SR=radius();SLW=Math.max(1.5,SR*.28);SEO=effOp();SS=TF[tool]||1;SCOL=curRGB();SERASE=(tool==='eraser');
+ SR=radius();SLW=Math.max(1.5,SR*.28);SEO=effOp();SS=TF[tool]||1;PT=tip;SCOL=curRGB();SERASE=(tool==='eraser');
  Dm.fill(1e9);
  if(SERASE){baseImg=undoS[undoS.length-1].img;dimg=new ImageData(new Uint8ClampedArray(baseImg.data),W,W)}
  else simg.data.fill(0);
@@ -397,7 +399,7 @@ function shapeBox(p){return [Math.min(start[0],p[0]),Math.min(start[1],p[1]),Mat
 function previewShape(p){
  sctx.clearRect(0,0,W,W);
  if(shape==='line'){
-  SR=Math.max(.75,baseDia()/2);SLW=Math.max(1.5,SR*.28);SEO=opF;SS=1;SCOL=curRGB();SERASE=false;
+  SR=Math.max(.75,baseDia()/2);SLW=Math.max(1.5,SR*.28);SEO=opF;SS=1;PT=(tip===2?0:tip===5?1:tip);SCOL=curRGB();SERASE=false;
   Dm.fill(1e9);simg.data.fill(0);dab(start);seg(start,p);return}
  var b=shapeBox(p),x=b[0],y=b[1],w=b[2],h=b[3];if(w<1||h<1)return;
  var c=curRGB(),col=rgbStr(c),eo=opF;
@@ -507,8 +509,7 @@ stroke.addEventListener('pointermove',function(e){
 stroke.addEventListener('contextmenu',function(e){e.preventDefault()});
 
 /* ---------- game flow ---------- */
-var TIMES=[30,60,90,120,180,0];
-var cfg={names:['Pemain 1','Pemain 2'],time:60,theme:'Acak'};
+var cfg={names:['Pemain 1','Pemain 2'],time:60,custom:false,customMin:3,theme:'Acak'};
 var turns=[],ti2=0;
 
 function renderSetup(){
@@ -521,8 +522,17 @@ function renderSetup(){
   pl.appendChild(r)});
  $('addP').style.display=cfg.names.length>=8?'none':'block';
  var tc=$('timeChips');tc.innerHTML='';
- TIMES.forEach(function(t){var b=document.createElement('button');b.type='button';b.className='chip'+(cfg.time===t?' on':'');
-  b.textContent=t===0?'Tanpa batas':(t<60?t+' dtk':(t/60)+' mnt');b.onclick=function(){cfg.time=t;renderSetup()};tc.appendChild(b)});
+ [[60,'1 menit'],[300,'5 menit'],[600,'10 menit'],[0,'Tanpa batas']].forEach(function(o){var b=document.createElement('button');b.type='button';
+  b.className='chip'+(!cfg.custom&&cfg.time===o[0]?' on':'');b.textContent=o[1];
+  b.onclick=function(){cfg.custom=false;cfg.time=o[0];renderSetup()};tc.appendChild(b)});
+ var cb=document.createElement('button');cb.type='button';cb.className='chip'+(cfg.custom?' on':'');cb.textContent='Custom';
+ cb.onclick=function(){cfg.custom=true;cfg.time=cfg.customMin*60;renderSetup()};tc.appendChild(cb);
+ if(cfg.custom){var cu=document.createElement('span');cu.className='cust';
+  cu.innerHTML='<input type="number" inputmode="numeric" min="1" max="180" step="1" aria-label="Menit" value="'+cfg.customMin+'"> menit';
+  cu.querySelector('input').addEventListener('input',function(e){var v=parseInt(e.target.value,10);
+   if(v>=1){cfg.customMin=Math.min(180,v);cfg.time=cfg.customMin*60}});
+  cu.querySelector('input').addEventListener('blur',function(e){e.target.value=cfg.customMin});
+  tc.appendChild(cu)}
  var hc=$('themeChips');hc.innerHTML='';
  ['Acak'].concat(THEME_KEYS).forEach(function(t){var b=document.createElement('button');b.type='button';b.className='chip'+(cfg.theme===t?' on':'');
   b.textContent=t;b.onclick=function(){cfg.theme=t;renderSetup()};hc.appendChild(b)});
