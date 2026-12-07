@@ -14,65 +14,69 @@ Seluruh game ada di satu file `index.html`, tanpa library, tanpa build, dan tanp
 
 **Lewat GitHub Pages**
 1. Upload `index.html` ke root repository.
-2. Buka **Settings → Pages**, pilih branch `main` dan folder `/ (root)`, lalu **Save**.
+2. Buka **Settings → Pages**, pilih **Deploy from a branch**, branch `main` dan folder `/ (root)`, lalu **Save**.
 3. Setelah beberapa menit, game bisa dibuka di `https://<username>.github.io/<nama-repo>/`.
 
 ## Cara bermain
 
-1. **Atur permainan:** isi nama pemain (1 sampai 8), pilih batas waktu, dan pilih tema (Buah, Hewan, Makanan, Kendaraan, Alam, Benda, atau Acak).
+1. **Atur permainan:** isi nama pemain (1 sampai 8), pilih batas waktu (1 menit, 5 menit, 10 menit, tanpa batas, atau custom), dan pilih tema (Buah, Hewan, Makanan, Kendaraan, Alam, Benda, atau Acak).
 2. **Giliran pemain:** layar "Giliran" muncul sebelum tiap pemain. Oper perangkat ke pemain tersebut, lalu tekan **Mulai menggambar**.
-3. **Menggambar:** kata yang harus digambar tampil di pojok kanvas. Counter time menghitung mundur dan gambar dikirim otomatis saat waktu habis. Gambar juga bisa dikirim lebih awal dengan **SUBMIT**.
+3. **Menggambar:** nama barang yang harus digambar tampil di tab kuning di tengah header. Counter time menghitung mundur dan gambar dikirim otomatis saat waktu habis. Gambar juga bisa dikirim lebih awal dengan **SUBMIT**.
 4. **Hasil:** semua gambar ditampilkan. Pemain menilai bersama dengan bintang 1 sampai 5, lalu muncul pemenang dan peringkat.
 
 Pilihan **Tanpa batas** mengubah counter menjadi stopwatch yang menghitung naik. Pemain menekan SUBMIT sendiri saat selesai. Waktu tiap pemain ditampilkan di halaman hasil.
 
-## Fitur
-
-- Kanvas dengan warna latar yang bisa diganti
-- Undo dan redo (sampai 20 langkah), tombol clear untuk mengosongkan kanvas, dan tombol rotate untuk memutar gambar 90° searah jarum jam
-- Counter time format `menit : detik : 1/60 detik`
-- Mendukung layar sentuh dan mouse
-- Tampilan menyesuaikan layar HP
-
 ## Alat gambar
 
-| Alat | Keterangan |
-|---|---|
-| Pensil | Acuan ukuran dan opacity (1×, 100%) |
-| Spidol | Ukuran 2× pensil, opacity 70% × opacity slider |
-| Kuas | Ukuran 3× pensil, opacity 40% × opacity slider |
-| Spray cat | Titik-titik acak di sekitar kursor |
-| Ember cat | Mengisi area tertutup dengan warna |
-| Penghapus | Menghapus gambar, mengikuti pilihan lingkaran |
-| Pipet | Mengambil warna dari kanvas |
-| Bentuk | Kotak, lingkaran, segitiga, bintang, garis, segi lima, belah ketupat, dan hati |
+Ukuran dan opacity semua alat mengacu ke **pensil**.
 
-### Enam pilihan lingkaran (ujung kuas)
+| Alat | Ukuran | Opacity | Karakter |
+|---|---|---|---|
+| Pensil | 1× | 100% | Tepi tajam. Tekanan stylus sangat berpengaruh pada ukuran. |
+| Spidol | 2× | 70% | Tepi rata. Tekanan sedikit mengubah ukuran. |
+| Crayon | 2,5× | 85% | Tekstur berbutir seperti kertas, tepi kasar. Tekanan mengatur kepadatan butir. |
+| Kuas (cat air) | 3× | 40% | Tembus pandang, tepi lebih pekat (wet edge), variasi halus. Tekanan mengatur ukuran dan opacity. |
+| Penghapus | 2× | 100% | Mengikuti pilihan ujung kuas. |
+| Ember cat | - | - | Mengisi area tertutup, mengikuti pilihan ujung kuas. |
+| Spray cat | 3× | 100% | Titik-titik acak di sekitar kursor. |
+| Blur (spons) | 2× | 100% | Mengaburkan gambar, kekuatannya mengikuti pilihan ujung kuas. |
+| Pipet | - | - | Mengambil warna dari kanvas. |
+| Bentuk | - | - | Kotak, lingkaran, segitiga, bintang, garis, segi lima, belah ketupat, dan hati. |
 
-Pilihan ini berlaku untuk pensil, spidol, kuas, spray, ember cat, penghapus, dan bentuk.
+Faktor ukuran dan opacity dikalikan dengan slider. Contoh dengan opacity slider 80%: pensil 80%, spidol 56%, kuas 32%.
+
+### Delapan pilihan ujung kuas (lingkaran)
+
+Pilihan ini berlaku untuk pensil, spidol, crayon, kuas, spray, ember cat, penghapus, blur, dan bentuk.
 
 | Lingkaran | Hasil |
 |---|---|
-| Kiri atas | Solid, tidak terpengaruh opacity |
-| Tengah atas | Alpha rata, mengikuti opacity |
-| Kanan atas | Hanya tepian, solid |
-| Kiri bawah | Tepi solid, makin ke tengah makin transparan sesuai opacity |
-| Tengah bawah | Tengah solid, makin ke tepi makin transparan sesuai opacity |
-| Kanan bawah | Hanya tepian, alpha mengikuti opacity |
+| Solid | Solid, tidak terpengaruh opacity |
+| Transparan rata | Alpha rata, mengikuti opacity |
+| Solid ke transparan (gradasi diagonal) | Awal goresan solid, akhir goresan mengikuti opacity |
+| Hanya tepi (solid) | Hanya tepian, solid |
+| Tepi solid, tengah transparan | Tepi solid, makin ke tengah makin transparan sesuai opacity |
+| Tengah solid, tepi transparan | Tengah solid, makin ke tepi makin transparan sesuai opacity |
+| Transparan ke solid (gradasi diagonal) | Awal goresan mengikuti opacity, akhir goresan solid |
+| Hanya tepi (transparan) | Hanya tepian, alpha mengikuti opacity |
 
-Faktor alat (spidol 70%, kuas 40%) dikalikan ke bagian solid maupun bagian opacity. Contoh dengan opacity slider 80%:
-
-| | Pensil | Spidol | Kuas |
-|---|---|---|---|
-| Lingkaran solid | 100% | 70% | 40% |
-| Lingkaran opacity | 80% | 56% | 32% |
+Pada goresan, gradasi awal-akhir berjalan sepanjang sekitar 360 piksel kanvas. Pada ember cat dan bentuk, gradasinya berjalan diagonal dari kiri atas ke kanan bawah (ember cat) atau searah drag (bentuk). Garis lurus selalu tetap berbentuk garis penuh.
 
 ### Slider
 
-- **Segitiga:** lebar goresan pensil sama dengan lebar segitiga di posisi slider. Spidol 2× dan kuas 3× dari lebar itu.
+- **Segitiga:** lebar goresan pensil sama dengan lebar segitiga di posisi slider.
 - **Terang-gelap:** atas hampir putih, tengah warna dari color wheel, bawah hampir hitam.
 - **Opacity:** atas 0% (transparan penuh), bawah 100% (warna penuh).
 - **Kotak kiri bawah:** warna latar. Ketuk untuk mengisi latar dengan warna aktif.
+
+## Fitur lain
+
+- **Stabilizer** (tombol di pojok kiri bawah kanvas): level 0 sampai 3. Makin tinggi, goresan makin halus.
+- **Zoom dan geser:** cubit dua jari untuk memperbesar (sampai 600%), geser dengan dua jari. Di komputer gunakan scroll mouse. Tombol persentase mengembalikan ke 100%. Jika jari kedua menyentuh saat menggambar, goresan itu dibatalkan.
+- **Sensitivitas tekanan:** aktif untuk stylus (misalnya S Pen) dan bisa dimatikan dengan tombol "Tekanan".
+- **Palet warna:** 14 slot yang terisi otomatis dengan warna yang baru dipakai. Ketuk warna untuk memakainya. Ketuk slot kosong untuk menyimpan warna aktif.
+- **Undo dan redo** (sampai 20 langkah), **clear** untuk mengosongkan kanvas, dan **rotate** untuk memutar gambar 90° searah jarum jam.
+- Mendukung layar sentuh dan mouse, dan tampilan menyesuaikan layar HP.
 
 ## Struktur proyek
 
@@ -92,6 +96,7 @@ Faktor alat (spidol 70%, kuas 40%) dikalikan ke bagian solid maupun bagian opaci
 
 - [ ] Mode online multipemain (room dengan kode, penilaian atau tebak-tebakan antarpemain)
 - [ ] Simpan gambar ke galeri
+- [ ] Layer, lasso, dan smudge
 - [ ] Lebih banyak tema dan kata
 - [ ] Dibungkus sebagai aplikasi Android (Capacitor atau TWA)
 
