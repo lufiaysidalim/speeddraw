@@ -36,18 +36,35 @@ button{font:inherit;cursor:pointer}
 .big:active{transform:translateY(2px);box-shadow:0 calc(var(--u)*.4) 0 #5a8a12}
 .cust{display:inline-flex;align-items:center;gap:calc(var(--u)*2);font-size:calc(var(--u)*4.8);font-weight:700;color:#333}
 .cust input{width:calc(var(--u)*20);border:2px solid #333;border-radius:calc(var(--u)*2.5);padding:calc(var(--u)*1.8) calc(var(--u)*2.5);font:inherit;font-size:calc(var(--u)*5);background:#fff;text-align:center;-webkit-user-select:text;user-select:text}
+
+.sc{display:contents}
+/* ===== LANDSCAPE: layar setup / giliran / hasil ikut ukuran layar menggambar ===== */
+@media (min-aspect-ratio:11/10){
+#app{--u0:calc(min(100vw/1540,100vh/1190)*9);width:100%}
+@supports (height:100dvh){#app{--u0:calc(min(100vw/1540,100dvh/1190)*9)}}
+#setup{display:none}#setup.on{display:grid}
+#setup{max-width:calc(var(--u0)*165);margin:0 auto;min-height:100vh;box-sizing:border-box;align-items:center;grid-template-columns:1fr 1fr;column-gap:calc(var(--u0)*10);align-content:center;padding-top:calc(var(--u)*3);padding-bottom:calc(var(--u)*3)}
+#setup .sc{display:block}
+
+#setup .sc2 h2:first-child{margin-top:0}
+#result{max-width:calc(var(--u0)*165);margin:0 auto;width:100%;box-sizing:border-box;height:100vh;min-height:0}
+@supports (height:100dvh){#result{height:100dvh}}
+.slide{max-width:calc(var(--u)*105);margin:0 auto}
+#pass .big{max-width:calc(var(--u)*70);margin-left:auto;margin-right:auto}
+#result .big{max-width:calc(var(--u)*70);margin-left:auto;margin-right:auto}
+}
 #addP{border:2px dashed #666;background:transparent;border-radius:calc(var(--u)*2.5);width:100%;padding:calc(var(--u)*2);font-size:calc(var(--u)*4.6);color:#444}
 </style>
-<h1>Speed <span>Draw</span></h1>
+<div class="sc sc1"><h1>Speed <span>Draw</span></h1>
 <p class="sub">Gambar secepat mungkin sebelum waktu habis. Oper HP bergiliran.</p>
 <h2>Nama pemain</h2>
 <div id="plist"></div>
-<button id="addP" type="button">+ Tambah pemain</button>
-<h2>Batas waktu</h2>
+<button id="addP" type="button">+ Tambah pemain</button></div>
+<div class="sc sc2"><h2>Batas waktu</h2>
 <div class="chips" id="timeChips"></div>
 <h2>Tema</h2>
 <div class="chips" id="themeChips"></div>
-<button class="big" id="startBtn" type="button">Mulai</button>
+<button class="big" id="startBtn" type="button">Mulai</button></div>
 </section>
 
 <!-- ============ PASS ============ -->
@@ -441,8 +458,8 @@ var GR=new Uint8Array(65536),WN=new Uint8Array(65536);
 
 /* ---------- brush engine ---------- */
 /* Every tool gives: radius multiplier (rm), solid level (ss), min size under light pressure (pmin), texture (tex).
-   pencil = reference. marker = 2x size, 70%. crayon = 2.5x, 85%, waxy grain. brush (watercolour) = 3x, 40%, wet edge. */
-var CFG={pencil:{rm:1,ss:1,pmin:.3,tex:0},pen:{rm:2,ss:.7,pmin:.75,tex:0},crayon:{rm:2.5,ss:.85,pmin:.6,tex:1},
+   pencil = reference. marker = 2x size, 70%. crayon = 2x (same width as marker), 85%, waxy grain. brush (watercolour) = 3x, 40%, wet edge. */
+var CFG={pencil:{rm:1,ss:1,pmin:.3,tex:0},pen:{rm:2,ss:.7,pmin:.75,tex:0},crayon:{rm:2,ss:.85,pmin:.6,tex:1},
  brush:{rm:3,ss:.4,pmin:.45,tex:2},eraser:{rm:2,ss:1,pmin:.5,tex:0},blur:{rm:2,ss:1,pmin:.5,tex:0},spray:{rm:3,ss:1,pmin:.6,tex:0},bucket:{rm:1,ss:1,pmin:1,tex:0}};
 function baseDia(){var sw=$('szS').offsetWidth,st=$('stage').offsetWidth||1;return Math.max(1.5,sizeF*sw/st*W)}
 function sizePx(){return baseDia()}
