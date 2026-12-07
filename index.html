@@ -16,6 +16,7 @@ button{font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
+<canvas id="loupe"></canvas>
 <div id="app">
 
 <!-- ============ SETUP ============ -->
@@ -159,6 +160,7 @@ button{font:inherit;cursor:pointer}
 .pc{width:calc(var(--u)*4);height:calc(var(--u)*4);border:1px solid #d6d6d6;padding:0;background:#fff;border-radius:calc(var(--u)*.4)}
 .pc.e{background:#fff}
 
+#loupe{position:fixed;display:none;left:0;top:0;border-radius:50%;border:8px solid #888;box-shadow:0 0 0 2px #fff,0 0 0 3px #000,0 6px 18px rgba(0,0,0,.45);z-index:60;pointer-events:none;background:#888}
 /* ===== LANDSCAPE (PC / HP mendatar): layout 1540x1190 skala --g ===== */
 @media (min-aspect-ratio:11/10){
 #app.gm{width:100%;background:var(--panel)}
@@ -656,8 +658,34 @@ function flood(p){
  dctx.putImageData(img,0,0);
 }
 function pickColor(p){
- var d=composite().getContext('2d').getImageData(Math.floor(p[0]),Math.floor(p[1]),1,1).data;
+ var cx=Math.max(0,Math.min(W-1,Math.floor(p[0]))),cy=Math.max(0,Math.min(W-1,Math.floor(p[1])));
+ var d=composite().getContext('2d').getImageData(cx,cy,1,1).data;
  setFromRGB([d[0],d[1],d[2]]);picking=false;$('eye').classList.remove('sel');
+}
+/* colour picker with loupe: press & hold, drag to find the pixel, release to choose */
+var pk=false,pkPid=null,pkLast=[0,0],lp=$('loupe');
+function loupeAt(e){
+ var p=ptOf(e),N=17,h=(N-1)/2,cx=Math.max(0,Math.min(W-1,Math.floor(p[0]))),cy=Math.max(0,Math.min(W-1,Math.floor(p[1])));
+ pkLast=[cx,cy];
+ var sz=Math.round(Math.min(190,Math.max(120,Math.min(window.innerWidth,window.innerHeight)*.3))),cs=sz-16;
+ if(lp.width!==cs){lp.width=lp.height=cs;lp.style.width=lp.style.height=cs+'px'}
+ var src=composite(),c=lp.getContext('2d');
+ c.imageSmoothingEnabled=false;c.fillStyle='#888';c.fillRect(0,0,cs,cs);
+ c.drawImage(src,cx-h,cy-h,N,N,0,0,cs,cs);
+ var px=cs/N;
+ c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=1;c.beginPath();
+ for(var i=1;i<N;i++){c.moveTo(i*px,0);c.lineTo(i*px,cs);c.moveTo(0,i*px);c.lineTo(cs,i*px)}
+ c.stroke();
+ c.lineWidth=3;c.strokeStyle='#000';c.strokeRect(h*px,h*px,px,px);c.lineWidth=1.5;c.strokeStyle='#fff';c.strokeRect(h*px+1.5,h*px+1.5,px-3,px-3);
+ var d=src.getContext('2d').getImageData(cx,cy,1,1).data;
+ lp.style.borderColor='rgb('+d[0]+','+d[1]+','+d[2]+')';
+ var gap=Math.round(sz*.75)+18,x=Math.max(2,Math.min(window.innerWidth-sz-2,e.clientX-sz/2)),y=e.clientY-gap-sz/2;
+ if(y<2)y=e.clientY+gap-sz/2;
+ lp.style.left=x+'px';lp.style.top=y+'px';lp.style.display='block';
+}
+function endPick(choose){
+ if(!pk)return;pk=false;pkPid=null;lp.style.display='none';
+ if(choose)pickColor(pkLast);
 }
 
 /* ---------- zoom / pan ---------- */
@@ -703,9 +731,9 @@ stroke.addEventListener('pointerdown',function(e){
  if(!playing)return;e.preventDefault();
  try{stroke.setPointerCapture(e.pointerId)}catch(x){}
  ptrs[e.pointerId]=[e.clientX,e.clientY];
- if(Object.keys(ptrs).length>=2){abortStroke();if(!gest)beginGesture();return}
+ if(Object.keys(ptrs).length>=2){endPick(false);abortStroke();if(!gest)beginGesture();return}
  var p=ptOf(e);
- if(picking){pickColor(p);return}
+ if(picking){pk=true;pkPid=e.pointerId;loupeAt(e);return}
  if(!shape&&tool==='bucket'){pushUndo();flood(p);addRecent(curRGB());return}
  pushUndo();down=true;strokePid=e.pointerId;start=last=rawP=curP=p;sp=p.slice();
  if(shape)previewShape(p);
@@ -723,6 +751,7 @@ function handleMove(e){
 }
 stroke.addEventListener('pointermove',function(e){
  if(ptrs[e.pointerId])ptrs[e.pointerId]=[e.clientX,e.clientY];
+ if(pk&&e.pointerId===pkPid){e.preventDefault();loupeAt(e);return}
  if(gest){e.preventDefault();updateGesture();return}
  if(!down||e.pointerId!==strokePid)return;
  e.preventDefault();
@@ -731,6 +760,7 @@ stroke.addEventListener('pointermove',function(e){
 });
 function onUp(e){
  delete ptrs[e.pointerId];
+ if(pk&&e.pointerId===pkPid)endPick(e.type==='pointerup');
  if(gest&&Object.keys(ptrs).length<2)gest=null;
  if(down&&e.pointerId===strokePid){
   if(!shape&&tool!=='spray'&&STAB[stabLvl]<1&&sp&&rawP)seg(sp,rawP);
@@ -811,7 +841,7 @@ function toPass(){
 function startTurn(){
  var t=turns[ti2];
  dctx.clearRect(0,0,W,W);sctx.clearRect(0,0,W,W);stroke.style.opacity=1;
- bg='rgb(217,217,217)';stageBg();undoS.length=0;redoS.length=0;down=false;picking=false;$('eye').classList.remove('sel');resetZ();
+ bg='rgb(217,217,217)';stageBg();undoS.length=0;redoS.length=0;down=false;endPick(false);picking=false;$('eye').classList.remove('sel');resetZ();
  $('gTheme').textContent=t.theme;$('pTag').textContent=t.name;$('gWord').textContent=t.word;
  show('game');updColor();fitWord();
  $('timer').textContent=fmtT(cfg.time*1000);$('timer').classList.remove('low');playing=true;t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
