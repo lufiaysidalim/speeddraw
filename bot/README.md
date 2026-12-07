@@ -28,3 +28,12 @@ Python:
 
 Waktu menggambar dijaga ≈ ≤30% batas waktu giliran. "Sempurna" bersifat pendekatan: acuan berupa ikon SVG
 bawaan (offline) atau gambar dari internet untuk kata kustom.
+
+## Resep menggambar (sama dengan AI di dalam game)
+1. **Bayangan**: crayon abu gelap, ujung tengah solid → tepi opacity 0%, bentuk datar di kanan-bawah benda.
+2. **Warna dasar**: kuas solid sesuai objek; gradasi kiri-atas ±20% lebih terang, kanan-bawah ±30% lebih gelap.
+3. **Blur**: 60% di badan (kuas besar), 80% di tepi (kuas kecil), 50% di area bayangan.
+4. **Spidol** solid mengikuti bentuk benda (warna benda, bukan hitam); tebal mengikuti lebar benda.
+5. **Pensil** solid: detail, cahaya putih berpendar di kiri-atas, bayangan gelap di kanan-bawah.
+6. **Ember** untuk latar setelah bentuk tertutup. Tidak ada lagi garis tepi hitam tipis.
+Level rendah memakai resep yang sama tetapi lebih kasar (cupu tanpa gradasi/blur/detail, biasa gradasi 3 pita, dst).
