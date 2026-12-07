@@ -16,4 +16,4 @@ speeddraw-bot = "speeddraw_bot.cli:main"
 include = ["speeddraw_bot*"]
 
 [tool.setuptools.package-data]
-speeddraw_bot = ["data/*.json", "data/icons/*.png", "data/icons/*.svg"]
+speeddraw_bot = ["data/*.json", "data/*.zip"]
