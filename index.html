@@ -1221,7 +1221,7 @@ IC['jangkar']=sv(C(50,16,9,'none',' stroke="#455a64" stroke-width="6"')+L('M50 2
 IC['kapak']=sv(L('M26 94 L66 14','#a1662f',8)+P('M50 18 C42 6 78 -2 90 20 C94 34 84 48 68 54 C74 42 66 28 50 18Z','#90a4ae')+P('M50 18 C60 28 70 40 66 56 L56 60 L50 36Z','#78909c')+hl(70,22,7,3,50));
 IC['cincin']=sv(E(50,66,32,26,'none',0,' stroke="#ffc107" stroke-width="12"')+E(50,66,32,26,'none',0,' stroke="#f9a825" stroke-width="3"')+Pg('34,28 66,28 76,12 24,12','#81d4fa')+Pg('24,12 76,12 50,4','#e1f5fe')+Pg('34,28 66,28 50,42','#29b6f6')+Pg('50,42 76,12 66,28','#0288d1')+Pg('50,42 24,12 34,28','#4fc3f7'));
 IC['kalung']=sv(L('M8 10 C10 50 30 74 50 74 C70 74 90 50 92 10','#ffc107',4.4)+L('M14 30 C20 54 34 66 50 66 C66 66 80 54 86 30','#ffd54f',3)+P('M50 70 L62 80 L50 98 L38 80Z','#e53935')+P('M50 70 L62 80 L50 80Z','#ef5350')+P('M50 80 L50 98 L38 80Z','#b71c1c')+C(50,72,3,'#ffc107'));
-IC['dadu']=sv(P('M16 30 L50 12 L84 30 L50 48Z','#fafafa')+P('M16 30 L50 48 L50 90 L16 72Z','#eceff1')+P('M84 30 L50 48 L50 90 L84 72Z','#cfd8dc')+C(50,30,4.6,'#212121')+dots([[28,50],[40,70]],4,'#212121')+dots([[60,60],[72,50],[66,72],[78,62],[60,72]],0,'#000')+dots([[60,58],[74,48],[67,74]],4,'#212121')+L('M16 30 L50 12 L84 30 L50 48Z','none',2,' stroke="#90a4ae"'));
+IC['dadu']=sv(P('M16 30 L50 12 L84 30 L50 48Z','#fafafa')+P('M16 30 L50 48 L50 90 L16 72Z','#eceff1')+P('M84 30 L50 48 L50 90 L84 72Z','#cfd8dc')+C(50,30,4.6,'#212121')+dots([[28,50],[40,70]],4,'#212121')+dots([[60,60],[72,50],[66,72],[78,62],[60,72]],0,'#000')+dots([[60,58],[74,48],[67,74]],4,'#212121')+L('M16 30 L50 12 L84 30 L50 48Z','#90a4ae',2));
 IC['ponsel']=sv(R(24,4,52,92,'#37474f',10)+R(29,14,42,64,'#4fc3f7',3)+P('M29 56 L44 42 L54 52 L62 46 L71 56 L71 78 L29 78Z','#66bb6a')+C(60,28,5,'#fff59d')+C(50,88,5,'#90a4ae')+R(42,8,16,2.6,'#90a4ae',1));
 
 /* ---- people (professions & fantasy) ---- */
@@ -1931,6 +1931,10 @@ function startTurn(){
  dctx.clearRect(0,0,W,W);sctx.clearRect(0,0,W,W);stroke.style.opacity=1;
  bg='rgb(217,217,217)';stageBg();undoS.length=0;redoS.length=0;down=false;endPick(false);picking=false;$('eye').classList.remove('sel');resetZ();
  $('gTheme').textContent=t.theme;$('pTag').textContent=t.name;$('gWord').textContent=t.word;
+ /* reset tiap giliran: slider tengah, roda warna di pusat (putih), palet kosong, pensil, ujung solid */
+ H=0;S=0;bf=.5;sizeF=.5;opF=.5;tool='pencil';shape=null;tip=0;
+ for(var pz=0;pz<pal.length;pz++)pal[pz]=null;renderPal();
+ [].forEach.call(tipsEl.children,function(x){x.classList.toggle('sel',+x.dataset.tip===0)});refreshSel();
  show('game');updColor();fitWord();
  $('timer').textContent=fmtT(cfg.time*1000);$('timer').classList.remove('low');playing=true;t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
  if(t.lv&&t.ana)startAI(t);
