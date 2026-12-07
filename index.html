@@ -137,6 +137,57 @@ button{font:inherit;cursor:pointer}
 #pal{left:calc(var(--u)*2.5);top:calc(var(--u)*39.1);display:grid;grid-template-columns:repeat(7,calc(var(--u)*4));gap:calc(var(--u)*.6) calc(var(--u)*1.46)}
 .pc{width:calc(var(--u)*4);height:calc(var(--u)*4);border:1px solid #d6d6d6;padding:0;background:#fff;border-radius:calc(var(--u)*.4)}
 .pc.e{background:#fff}
+
+/* ===== LANDSCAPE (PC / HP mendatar): layout 1540x1190 skala --g ===== */
+@media (min-aspect-ratio:11/10){
+#app.gm{width:100%;background:var(--panel)}
+#game{--g:min(calc(100vw/1540),calc(100vh/1190));--u:calc(var(--g)*11.3);position:relative;width:calc(var(--g)*1540);height:calc(var(--g)*1190);margin:0 auto}
+@supports (height:100dvh){#game{--g:min(calc(100vw/1540),calc(100dvh/1190))}}
+#game .hdr{position:absolute;margin:0;left:calc(var(--g)*238);top:calc(var(--g)*28);width:calc(var(--g)*742);height:calc(var(--g)*89);border-radius:calc(var(--g)*46) calc(var(--g)*46) 0 0}
+#game .hdr b{font-size:calc(var(--g)*22)}
+#game .hdr .v{font-size:calc(var(--g)*38)}
+#game #timer{font-size:calc(var(--g)*33)!important;letter-spacing:-.04em}
+#game #pTag{font-size:calc(var(--g)*26);left:calc(var(--g)*14);top:calc(var(--g)*14);padding:calc(var(--g)*6) calc(var(--g)*22)}
+#game #ov{left:calc(var(--g)*14);bottom:calc(var(--g)*14);gap:calc(var(--g)*10)}
+#game .pill{font-size:calc(var(--g)*24);padding:calc(var(--g)*8) calc(var(--g)*20)}
+#game .hl{left:calc(var(--g)*35);top:calc(var(--g)*15);max-width:calc(var(--g)*180)}
+#game .hr{right:calc(var(--g)*36);top:calc(var(--g)*15)}
+#game .tab{left:calc(var(--g)*225);width:calc(var(--g)*291);top:calc(var(--g)*12);border-radius:calc(var(--g)*38) calc(var(--g)*38) 0 0}
+#game #frame{position:absolute;margin:0;left:calc(var(--g)*139);top:calc(var(--g)*117);width:calc(var(--g)*940);padding:calc(var(--g)*20);box-sizing:border-box}
+#game .act{position:absolute;left:0;top:calc(var(--g)*1085);width:100%;height:calc(var(--g)*90)}
+#game .act>*{top:50%}
+#game .rb{width:calc(var(--g)*80);height:calc(var(--g)*80)}
+#game .rb.gray{width:calc(var(--g)*68);height:calc(var(--g)*68)}
+#game .sub-btn{width:calc(var(--g)*240);height:calc(var(--g)*66);font-size:calc(var(--g)*42)}
+#game #clear{left:calc(var(--g)*63)}#game #undo{left:calc(var(--g)*175)}#game #submit{left:calc(var(--g)*365)}#game #redo{left:calc(var(--g)*555)}#game #rotate{left:calc(var(--g)*667)}
+#game #ctrl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#game #ctrl>*{pointer-events:auto}
+#game #ctrl>#mark,#game #ctrl>#bub{pointer-events:none}
+#game #tips{left:calc(var(--g)*32);top:calc(var(--g)*119);grid-template-columns:calc(var(--g)*88);row-gap:calc(var(--g)*31.5);column-gap:0}
+#game #tips .ib{width:calc(var(--g)*88);height:calc(var(--g)*88)}
+#game #tips [data-tip="0"]{order:1}#game #tips [data-tip="1"]{order:2}#game #tips [data-tip="3"]{order:3}#game #tips [data-tip="4"]{order:4}
+#game #tips [data-tip="6"]{order:5}#game #tips [data-tip="7"]{order:6}#game #tips [data-tip="2"]{order:7}#game #tips [data-tip="5"]{order:8}
+#game #tools{left:calc(var(--g)*1107);top:calc(var(--g)*121);grid-template-columns:calc(var(--g)*90);row-gap:calc(var(--g)*30.5);column-gap:0}
+#game #tools .ib{width:calc(var(--g)*90);height:calc(var(--g)*90);border-width:calc(var(--g)*5);border-radius:calc(var(--g)*24)}
+#game #tools [data-tool="brush"]{order:4}#game #tools [data-tool="bucket"]{order:5}#game #tools [data-tool="spray"]{order:6}#game #tools [data-tool="eraser"]{order:7}#game #tools [data-tool="blur"]{order:8}
+#game #wheel{left:calc(var(--g)*1245);top:calc(var(--g)*136);width:calc(var(--g)*262);height:calc(var(--g)*262)}
+#game #mark{width:calc(var(--g)*32);height:calc(var(--g)*32);margin:calc(var(--g)*-16) 0 0 calc(var(--g)*-16)}
+#game .sw{width:calc(var(--g)*45);height:calc(var(--g)*45);border-radius:calc(var(--g)*4)}
+#game #cur{left:calc(var(--g)*1225);top:calc(var(--g)*121)}
+#game #bgsw{left:calc(var(--g)*1225);top:calc(var(--g)*364)}
+#game #eye{left:calc(var(--g)*1475);top:calc(var(--g)*122);width:calc(var(--g)*48);height:calc(var(--g)*48);border-width:calc(var(--g)*4);border-radius:calc(var(--g)*14)}
+#game #pal{left:calc(var(--g)*1225);top:calc(var(--g)*440);grid-template-columns:repeat(7,calc(var(--g)*32));gap:calc(var(--g)*6) calc(var(--g)*12.3)}
+#game .pc{width:calc(var(--g)*32);height:calc(var(--g)*32)}
+#game #szS{left:calc(var(--g)*1229);top:calc(var(--g)*530);width:calc(var(--g)*146);height:calc(var(--g)*527)}
+#game #bs{left:calc(var(--g)*1398);top:calc(var(--g)*530);width:calc(var(--g)*45);height:calc(var(--g)*527)}
+#game #os{left:calc(var(--g)*1471);top:calc(var(--g)*530);width:calc(var(--g)*45);height:calc(var(--g)*527);background-size:calc(var(--g)*22) calc(var(--g)*22)}
+#game .sl .th{height:calc(var(--g)*7)}
+#game .sl::before{inset:0 calc(var(--g)*-12)}
+#game #shapes{left:calc(var(--g)*710);top:calc(var(--g)*1090);width:calc(var(--g)*820);display:flex;justify-content:space-between;gap:0}
+#game #shapes .ib{width:calc(var(--g)*80);height:calc(var(--g)*80);flex:none;border-radius:calc(var(--g)*10)}
+#game #shapes [data-shape="line"]{order:1}#game #shapes [data-shape="square"]{order:2}#game #shapes [data-shape="circle"]{order:3}#game #shapes [data-shape="triangle"]{order:4}
+#game #shapes [data-shape="pentagon"]{order:5}#game #shapes [data-shape="diamond"]{order:6}#game #shapes [data-shape="heart"]{order:7}#game #shapes [data-shape="star"]{order:8}
+}
 </style>
 <div class="hdr">
   <div class="hl"><b>Tema</b><span class="v" id="gTheme">-</span></div>
@@ -247,7 +298,7 @@ var THEMES={
 var THEME_KEYS=Object.keys(THEMES);
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
-function show(id){['setup','pass','game','result'].forEach(function(s){$(s).classList.toggle('on',s===id)});window.scrollTo(0,0);if(id==='setup')fitSetup()}
+function show(id){app.classList.toggle('gm',id==='game');['setup','pass','game','result'].forEach(function(s){$(s).classList.toggle('on',s===id)});window.scrollTo(0,0);if(id==='setup')fitSetup()}
 
 /* ---------- drawing state ---------- */
 var draw=$('draw'),dctx=draw.getContext('2d',{willReadFrequently:true});
