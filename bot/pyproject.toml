@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "speeddraw-bot"
+version = "0.1.0"
+description = "Pemain otomatis (Cupu/Biasa/Hebat/Jenius) untuk game Speed Draw berbasis HTML"
+requires-python = ">=3.9"
+dependencies = ["numpy", "pillow", "opencv-python", "scikit-learn", "scipy", "playwright", "requests"]
+
+[project.scripts]
+speeddraw-bot = "speeddraw_bot.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["speeddraw_bot*"]
+
+[tool.setuptools.package-data]
+speeddraw_bot = ["data/*.json", "data/icons/*.png", "data/icons/*.svg"]
