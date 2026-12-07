@@ -1607,6 +1607,7 @@ function kmeans(a,K){
 var LVS=[null,
  {nat:12,K:3,K2:3,jit:1,wob:4.5,err:.4,tidy:0,mistake:1,
   bucketFirst:1,
+  stg:{shadow:'hard',grad:0,bands:1,rBase:22,blur:0,marker:'partial',detail:0,inner:0},
   layers:[{tool:'crayon',tips:[0],R:20,st:1.9,len:12,fill:.6,minD:.35,op:1,pri:0},
           {tool:'brush',tips:[0],R:12,st:2.6,len:6,fill:.3,minD:.3,op:.7,pri:1,two:1},
           {tool:'spray',tips:[0],R:11,st:3,len:5,fill:.3,minD:.3,op:.8,pri:1,two:1},
@@ -1619,6 +1620,7 @@ var LVS=[null,
           {tool:'brush',tips:[1],R:10,st:2.4,len:7,fill:.5,minD:.25,op:.4,pri:1,two:1,light:.5,where:'bright'},
           {tool:'pencil',tips:[0],R:2.4,st:2,len:7,fill:.5,minD:0,op:1,pri:2,edge:1,taper:1}],
   bucketBg:1,bucketTip:1,
+  stg:{shadow:'soft',grad:.6,bands:3,rBase:18,blur:.5,blurR:12,marker:'full',detail:.35,inner:0},
   outline:{tool:'pen',R:2.8,pr:0}},
  {nat:40,K:6,K2:9,jit:0,wob:1,err:0,tidy:5,bgSwatch:1,blur:1,blurAfter:3,blurMax:14,
   layers:[{tool:'brush',tips:[1],R:20,st:1.5,len:16,fill:1,minD:.5,op:.5,pri:0},
@@ -1629,6 +1631,7 @@ var LVS=[null,
           {tool:'spray',tips:[3,4],R:12,st:2.2,len:6,fill:.6,minD:.3,op:.45,pri:1,two:1,dark:.65,where:'dark'},
           {tool:'pen',tips:[0],R:3.6,st:2,len:6,fill:.6,minD:0,op:1,pri:2,edge:1,two:1}],
   lift:1,bucketBg:1,bucketTip:3,
+  stg:{shadow:'soft',grad:1,bands:5,rBase:16,blur:.8,blurR:12,marker:'full',detail:.7,inner:1},
   hl:{kind:'crayon'},outline:{tool:'pencil',R:2.4,pr:1}},
  {nat:60,K:8,K2:14,jit:0,wob:.4,err:0,tidy:0,bgSwatch:1,bucketBg:1,ground:1,lift:1,blur:1,blurAfter:4,blurMax:40,
   layers:[{tool:'brush',tips:[1],R:22,st:1.4,len:16,fill:1,minD:.5,op:.45,pri:0},
@@ -1639,6 +1642,7 @@ var LVS=[null,
           {tool:'pencil',tips:[0],R:2.4,st:1.4,len:8,fill:.95,minD:0,op:1,pri:2,edge:1,taper:1},
           {tool:'spray',tips:[3,4,6],R:13,st:2,len:6,fill:.7,minD:.3,op:.4,pri:1,two:1,dark:.6,where:'dark'},
           {tool:'pen',tips:[0],R:3.2,st:2,len:6,fill:.7,minD:0,op:1,pri:2,edge:1,two:1}],
+  stg:{shadow:'soft',grad:1,bands:7,rBase:14,blur:1,blurR:11,marker:'full',detail:1,inner:1},
   hl:{kind:'glow'},outline:{tool:'pencil',R:2.2,pr:1}}
 ];
 function rnd(a,b){return a+Math.random()*(b-a)}
@@ -1706,6 +1710,110 @@ function planAI(t,a,cf){
   var votes=0;nrm.forEach(function(n,j){var p=cont[j],x2=Math.round(p[0]+n[0]*1.6),y2=Math.round(p[1]+n[1]*1.6);
    if(x2<0||y2<0||x2>=a.G||y2>=a.G||!a.m[y2*a.G+x2])votes++;else votes--});
   if(votes<0)nrm=nrm.map(function(n){return [-n[0],-n[1]]});
+ }
+ /* ===== resep bertahap: bayangan crayon -> dasar kuas -> blur -> spidol -> pensil detail ===== */
+ if(lv.stg&&cont&&bb.x1>bb.x0&&bb.y1>bb.y0)return staged();
+ function staged(){
+  var S=lv.stg,Gs=a.G,wG=bb.x1-bb.x0+1,hG=bb.y1-bb.y0+1,cx0=(bb.x0+bb.x1)/2,cy0=(bb.y0+bb.y1)/2,sizeG=Math.max(wG,hG),Wpx=sizeG*f,nb=S.bands;
+  function uAt(x,y){return Math.max(-1,Math.min(1,((x-cx0)/(wG/2)+(y-cy0)/(hG/2))/2))}
+  function band(u){return nb<=1?0:Math.round((u+1)/2*(nb-1))}
+  function ubv(b){return nb<=1?0:b/(nb-1)*2-1}
+  /* kiri-atas sampai 20% lebih terang, kanan-bawah sampai 30% lebih gelap */
+  function adj(c,b){var u=ubv(b)*S.grad;return u<0?lighter(c,.2*-u):darker(c,1-.3*u)}
+  function labAt(x,y,K){var ix=Math.max(0,Math.min(Gs-1,Math.round(x))),iy=Math.max(0,Math.min(Gs-1,Math.round(y))),l=K.lab[iy*Gs+ix];
+   if(l!==255)return l;
+   for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++){var X=ix+dx,Y=iy+dy;if(X<0||Y<0||X>=Gs||Y>=Gs)continue;var l2=K.lab[Y*Gs+X];if(l2!==255)return l2}
+   return 0}
+  function chunksOf(off,len,ov){
+   var res=[],n=cont.length;
+   for(var s0=0;s0<n;s0+=len){var pts=[];
+    for(var j=s0;j<=Math.min(n,s0+len+ov);j++){var q=cont[j%n],m=nrm[j%n];pts.push([q[0]-m[0]*off,q[1]-m[1]*off])}
+    if(pts.length>1)res.push({pts:pts,c:cont[(s0+(len>>1))%n]})}
+   return res}
+  function emit(groups,mk){
+   Object.keys(groups).sort().forEach(function(key){
+    var gset=mk.set(key);ops.push(gset);
+    groups[key].forEach(function(it){var o=mk.stroke(it);if(o)ops.push(o)})})}
+  var shR=Math.max(7,Wpx*.05),Rm=Math.max(2.6,Wpx*.014),Rd=Math.max(1.3,Rm*.4);
+  /* 1) pemula: ember mengisi kertas / 2) warna latar */
+  if(lv.bucketFirst){ops.push({k:'set',tool:'bucket',tip:0,col:lighter(hueShift(P1[Math.min(1,P1.length-1)],.3),.75),op:1,R:2,pri:0});ops.push({k:'fill',x:6,y:6})}
+  if(lv.bgSwatch){ops.push({k:'set',tool:'pencil',tip:0,col:pastel,op:1,R:2});ops.push({k:'bg',col:pastel})}
+  /* 3) bayangan: crayon abu gelap, tengah solid -> tepi 0%, bentuk datar di kanan-bawah benda */
+  var shRows=[],shY=Math.min(Gs-2,bb.y1+hG*.012),shX0=bb.x0+wG*.14,shX1=Math.min(Gs-2,bb.x1+wG*.1);
+  for(var j=0;j<4;j++){var yy=Math.min(Gs-2,shY+j*shR*.5/f),sh=wG*.03*j;
+   shRows.push([[Math.min(Gs-2,shX0+sh),yy],[Math.min(Gs-2,shX1+sh*.5),yy+rnd(-.3,.3)]])}
+  ops.push({k:'set',tool:'crayon',tip:S.shadow==='soft'?4:0,col:[46,46,52],op:S.shadow==='soft'?.03:.6,R:shR,pri:0});
+  shRows.forEach(function(r){var o=mkStroke(r,lv.wob*.4,0);if(o)ops.push(o)});
+  /* 4) kuas solid sebagai warna dasar + gradasi (kiri-atas terang, kanan-bawah gelap) */
+  var Rl=S.rBase*(1+(cf-1)*.6),Rc=Rl/f,Lb={len:9,minD:.7,minDc:Rc*.7},step=Math.max(1,Rc*1.25*cf),groups={},thb=ph0;
+  for(var gy=bb.y0;gy<=bb.y1;gy+=step)for(var gx=bb.x0;gx<=bb.x1;gx+=step){
+   var sgx=gx+rnd(-.4,.4)*step,sgy=gy+rnd(-.4,.4)*step,ix=Math.round(sgx),iy=Math.round(sgy);
+   if(ix<0||iy<0||ix>=Gs||iy>=Gs)continue;var k=iy*Gs+ix;
+   if(!a.m[k]||a.dist[k]<Lb.minDc)continue;
+   var lb=k1.lab[k],key=('0'+lb).slice(-2)+'_'+band(uAt(sgx,sgy));(groups[key]=groups[key]||[]).push([sgx,sgy,lb])}
+  emit(groups,{set:function(key){var q=key.split('_');return {k:'set',tool:'brush',tip:0,col:adj(P1[+q[0]],+q[1]),op:1,R:Rl,pri:0}},
+   stroke:function(sd){return mkStroke(trace(sd[0],sd[1],sd[2],k1.lab,Lb,thb+rnd(-.4,.4)),lv.wob*.9,0)}});
+  /* kuas kecil menyusuri tepi supaya warna dasar rapi sampai garis bentuk */
+  var Rr=Math.max(4,Wpx*.012),rg={};
+  chunksOf(Rr*.6/f,16,1).forEach(function(ch){var lb=labAt(ch.c[0],ch.c[1],k1),key=('0'+lb).slice(-2)+'_'+band(uAt(ch.c[0],ch.c[1]));(rg[key]=rg[key]||[]).push(ch)});
+  emit(rg,{set:function(key){var q=key.split('_');return {k:'set',tool:'brush',tip:0,col:adj(P1[+q[0]],+q[1]),op:1,R:Rr,pri:0}},
+   stroke:function(ch){return mkStroke(ch.pts,lv.wob*.4,0)}});
+  /* 5) blur: meratakan warna (60% besar di badan, 80% kecil di tepi, 50% di bayangan) */
+  if(S.blur>0){
+   ops.push({k:'set',tool:'blur',tip:0,col:[128,128,128],op:.5,R:shR*.9,pri:1});
+   shRows.forEach(function(r){var o=mkStroke(r,0,1);if(o)ops.push(o)});
+   var rb=S.blurR;
+   ops.push({k:'set',tool:'blur',tip:0,col:[128,128,128],op:.6,R:rb,pri:1});
+   var stp=Math.max(1,rb*1.5/f/Math.max(.4,S.blur)),ri=0;
+   for(var by=bb.y0+1;by<=bb.y1;by+=stp,ri++){
+    var yI=Math.round(by),xa=-1;
+    for(var bx=bb.x0;bx<=bb.x1+1;bx++){
+     var inn=bx<=bb.x1&&a.m[yI*Gs+bx]&&a.dist[yI*Gs+bx]>2;
+     if(inn&&xa<0)xa=bx;
+     if(!inn&&xa>=0){var xb=bx-1;
+      for(var cx2=xa;cx2<xb;cx2+=26){var seg=[[cx2,yI],[Math.min(xb,cx2+26),yI+rnd(-.4,.4)]];if(ri%2)seg.reverse();var o=mkStroke(seg,0,1);if(o)ops.push(o)}
+      xa=-1}}}
+   ops.push({k:'set',tool:'blur',tip:0,col:[128,128,128],op:.8,R:Math.max(3,Wpx*.008),pri:1});
+   chunksOf(Math.max(3,Wpx*.008)*.5/f,22,1).forEach(function(ch,ci){if(S.blur<.7&&ci%2)return;var o=mkStroke(ch.pts,0,1);if(o)ops.push(o)});
+  }
+  /* kesalahan pemula: penghapus melintas */
+  if(lv.mistake){ops.push({k:'set',tool:'eraser',tip:0,col:[255,255,255],op:1,R:10,pri:1});
+   var mo=mkStroke([[cx0-wG*.25,cy0-hG*.05+rnd(-3,3)],[cx0+wG*.25,cy0+hG*.05+rnd(-3,3)]],0,1);if(mo)ops.push(mo)}
+  /* 6) spidol solid: bentuk benda yang tegas, warna benda (bukan hitam), tebal mengikuti lebar benda */
+  var mg={};
+  chunksOf(0,34,2).forEach(function(ch,ci){if(S.marker==='partial'&&Math.random()<.3)return;
+   var lb=labAt(ch.c[0],ch.c[1],k1),key=('0'+lb).slice(-2)+'_'+band(uAt(ch.c[0],ch.c[1]));(mg[key]=mg[key]||[]).push(ch)});
+  emit(mg,{set:function(key){var q=key.split('_');return {k:'set',tool:'pen',tip:0,col:darker(adj(P1[+q[0]],+q[1]),.82),op:1,R:Rm,pri:0}},
+   stroke:function(ch){return mkStroke(ch.pts,S.marker==='partial'?lv.wob:lv.wob*.3,0)}});
+  if(S.inner){var ig={},iL={len:10,minD:.2,minDc:Rm*.5/f};
+   for(var iy2=bb.y0+1;iy2<bb.y1;iy2+=3)for(var ix2=bb.x0+1;ix2<bb.x1;ix2+=3){var ik=iy2*Gs+ix2;
+    if(!a.m[ik]||a.dist[ik]<3||Math.random()>.55)continue;
+    var ed=0;[1,-1,Gs,-Gs].forEach(function(o){if(a.m[ik+o]&&k1.lab[ik+o]!==k1.lab[ik])ed=1});if(!ed)continue;
+    var key2=('0'+k1.lab[ik]).slice(-2)+'_'+band(uAt(ix2,iy2));(ig[key2]=ig[key2]||[]).push([ix2,iy2,k1.lab[ik]])}
+   emit(ig,{set:function(key){var q=key.split('_');return {k:'set',tool:'pen',tip:0,col:darker(adj(P1[+q[0]],+q[1]),.78),op:1,R:Rm*.6,pri:1}},
+    stroke:function(sd){return mkStroke(trace(sd[0],sd[1],sd[2],null,iL,rnd(0,6.28)),lv.wob*.3,1)}})}
+  /* 7) pensil solid: detail, cahaya putih di kiri-atas, bayangan gelap di kanan-bawah */
+  if(S.detail>0){
+   var dg={},dL={len:7,minD:.2,minDc:1};
+   for(var jy=bb.y0+1;jy<bb.y1;jy+=2)for(var jx=bb.x0+1;jx<bb.x1;jx+=2){var jk=jy*Gs+jx;
+    if(!a.m[jk]||a.dist[jk]<2||Math.random()>S.detail*.5)continue;
+    var ed2=0;[1,-1,Gs,-Gs].forEach(function(o){if(a.m[jk+o]&&k2.lab[jk+o]!==k2.lab[jk])ed2=1});if(!ed2)continue;
+    var uu=uAt(jx,jy),cls=uu>.1?1:0,key3=('0'+k2.lab[jk]).slice(-2)+'_'+cls+'_'+band(uu);(dg[key3]=dg[key3]||[]).push([jx,jy,k2.lab[jk]])}
+   emit(dg,{set:function(key){var q=key.split('_'),c=P2[+q[0]];
+     return {k:'set',tool:'pencil',tip:0,col:+q[1]?darker(c,.45):darker(adj(c,+q[2]),.72),op:1,R:Rd,pri:2}},
+    stroke:function(sd){return mkStroke(trace(sd[0],sd[1],sd[2],null,dL,rnd(0,6.28)),lv.wob*.3,2,1)}});
+   var gl=[];
+   for(var hy=bb.y0;hy<=bb.y1;hy+=2)for(var hx=bb.x0;hx<=bb.x1;hx+=2){var hk=hy*Gs+hx;if(a.m[hk]&&a.dist[hk]>2&&uAt(hx,hy)<-.05&&a.L0[hk]>=Lq(.6))gl.push([hx,hy])}
+   gl.sort(function(){return Math.random()-.5});gl=gl.slice(0,Math.round(4+16*S.detail));
+   if(gl.length){
+    ops.push({k:'set',tool:'spray',tip:1,col:[255,255,255],op:.5,R:Math.max(6,Wpx*.025),pri:2});
+    gl.forEach(function(h){var o=mkStroke([[h[0],h[1]],[h[0]+.8,h[1]+.5]],0,2);if(o)ops.push(o)});
+    ops.push({k:'set',tool:'pencil',tip:0,col:[255,255,255],op:.95,R:Rd*1.3,pri:2});
+    gl.forEach(function(h){var o=mkStroke([[h[0],h[1]],[h[0]+1.2,h[1]+.7]],0,2,1);if(o)ops.push(o)})}
+  }
+  /* 8) ember untuk latar setelah bentuk tertutup */
+  if(lv.bucketBg){ops.push({k:'set',tool:'bucket',tip:lv.bucketTip!=null?lv.bucketTip:6,col:lighter(hueShift(dom,.42),.5),op:.85,R:2,pri:0});ops.push({k:'fill',x:10,y:10})}
+  return ops;
  }
  /* 0) pemula: mengisi seluruh kertas dengan ember dulu */
  if(lv.bucketFirst){ops.push({k:'set',tool:'bucket',tip:0,col:lighter(hueShift(P1[Math.min(1,P1.length-1)],.3),.75),op:1,R:2,pri:0});ops.push({k:'fill',x:6,y:6})}
