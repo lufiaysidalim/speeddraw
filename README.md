@@ -103,3 +103,47 @@ Pada goresan, gradasi awal-akhir berjalan sepanjang sekitar 360 piksel kanvas. P
 ## Lisensi
 
 Tambahkan lisensi sesuai keinginanmu, misalnya [MIT](https://choosealicense.com/licenses/mit/).
+
+## Lawan komputer (AI)
+
+Di layar awal, setiap pemain punya pilihan **Manusia / AI Cupu / AI Biasa / AI Hebat / AI Jenius** (di sebelah kiri tombol ×).
+
+- AI mencari **gambar acuan di internet** dari nama bendanya (Wikimedia Commons, lalu gambar artikel Wikipedia). Game perlu terhubung ke internet agar ini bekerja. Tanpa internet, AI tetap menggambar bentuk karangan sederhana.
+- Gambar acuan dianalisis (siluet dan warna), lalu AI menggambar ulang dengan **tool, warna, ukuran, dan opacity yang sama dengan pemain** dan terlihat langsung di layar.
+- Semakin tinggi levelnya, semakin rapi: cupu miring dan warnanya salah, jenius memakai latar, beberapa kuas, blur, sorotan, dan garis tepi.
+- AI selesai paling lama **30% dari batas waktu** (tanpa batas: 12 s sampai 55 s sesuai level). Tombol **LEWATI** menyelesaikan gambar AI seketika.
+
+## Suara dan getar
+
+Suara dibuat langsung oleh browser (tanpa file audio): klik, hitung mundur 10 detik terakhir, waktu habis, submit, bintang, dan pemenang. Getar memakai `navigator.vibrate` (Android Chrome). Keduanya bisa dimatikan di layar awal dan pengaturannya tersimpan.
+
+## Kosa kata
+
+13 tema dan sekitar 490 kata: Buah, Sayuran, Hewan, Makanan, Kendaraan, Alam, Benda, Profesi, Fantasi, Olahraga, Tempat, Pakaian, Musik. Setiap kata punya nama Inggris untuk pencarian gambar acuan (di dalam `RAW` pada `index.html`).
+
+
+## AI mencari "icon" di internet
+
+Saat AI mendapat soal, ia mencari gambar dengan kata kunci **icon colour + nama benda** (misal `icon colour orange`) di Wikimedia Commons, lalu Openverse dan Wikipedia sebagai cadangan. Gambar yang ditemukan dijadikan acuan menggambar. Selama memakai AI, game harus terhubung internet. Tanpa internet, AI menggambar karangan sendiri.
+
+Semakin tinggi level, semakin banyak tool yang dipakai:
+
+- **Cupu**: crayon saja, warna dan posisi meleset, garis putus-putus, kadang salah menghapus.
+- **Biasa**: spidol, crayon, penghapus untuk merapikan tepi, garis tepi spidol.
+- **Hebat**: kuas semi-transparan, spidol, crayon, bayangan, pensil untuk detail, sponge blur, warna latar.
+- **Jenius**: semua tool, kuas gradasi untuk cahaya dan bayangan, bayangan tanah, tebal-tipis garis dengan tekanan, penghapus untuk sorotan, spray, dan latar dengan ember gradasi.
+
+Total waktu gambar AI maksimal 30% dari batas waktu. Tombol LEWATI melompati animasinya.
+
+
+## Database icon SVG (offline)
+
+Semua 488 kata soal punya icon SVG buatan skrip yang tersimpan di dalam `index.html` (objek `IC`). Saat AI mendapat soal, icon itu dijadikan acuan menggambar, jadi AI bisa menggambar tanpa internet. Hanya untuk kata buatan sendiri (kolom "kata sendiri"), AI mencari `icon colour <nama benda>` di internet. Jika tidak ketemu, AI menggambar karangan sendiri.
+
+
+## Pembaruan: tombol LEWATI & alat AI
+- Tombol **LEWATI** pada giliran AI tidak lagi membuat game hang. Sisa gambar diselesaikan bertahap (potongan ~10 ms per frame),
+  gambar disimpan per area yang berubah saja, dan bayangan blur dipakai ulang.
+- Semua level AI sekarang memakai banyak alat: pensil, spidol (pen), krayon, kuas, spray, penghapus, ember (bucket) dan blur
+  (blur untuk Hebat dan Jenius).
+- Tiap giliran baru: slider di tengah, roda warna di pusat, palet kosong, alat pensil, ujung solid.

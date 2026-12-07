@@ -529,6 +529,9 @@ function baseDia(){var sw=$('szS').offsetWidth,st=$('stage').offsetWidth||1;retu
 function sizePx(){return baseDia()}
 function tcfg(){return CFG[tool]||CFG.pencil}
 function radius(){return Math.max(.75,baseDia()/2*tcfg().rm)}
+var DB=[W,W,-1,-1];
+function dbReset(){DB[0]=W;DB[1]=W;DB[2]=-1;DB[3]=-1}
+function clearRect2(buf,b,v,ch){if(!b||b[2]<b[0])return;var n=ch?4:1,x0=b[0]*n,x1=(b[2]+1)*n;for(var y=b[1];y<=b[3];y++)buf.fill(v,y*W*n+x0,y*W*n+x1)}
 var Dm=new Float32Array(W*W),simg=sctx.createImageData(W,W),dimg=null,baseImg=null,blurImg=null;
 var SR=1,SPM=1,SEO=1,SS=1,PT=0,TEX=0,SM=0,SCOL=[0,0,0],PROG=0,FLEN=360;
 
@@ -575,15 +578,19 @@ function blurData(src,r){
 function beginStroke(){
  var c=tcfg();SR=radius();SPM=c.pmin;SS=c.ss;SEO=Math.min(1,Math.max(.01,opF*c.ss));TEX=c.tex;PT=tip;SCOL=curRGB();
  SM=tool==='eraser'?1:tool==='blur'?2:0;PROG=0;FLEN=360;
- Dm.fill(1e9);
+ if(AIR&&AIR.dmb){clearRect2(Dm,AIR.dmb,1e9,0)}else Dm.fill(1e9);
+ dbReset();
  if(SM){baseImg=undoS[undoS.length-1].img;dimg=new ImageData(new Uint8ClampedArray(baseImg.data),W,W);
-  if(SM===2)blurImg=blurData(baseImg.data,Math.max(2,Math.min(20,Math.round(SR*.4))))}
- else simg.data.fill(0);
+  if(SM===2){var br=Math.max(2,Math.min(20,Math.round(SR*.4)));
+   if(AIR&&AIR.bc&&AIR.bc.r===br)blurImg=AIR.bc.img;
+   else{blurImg=blurData(baseImg.data,br);if(AIR)AIR.bc={r:br,img:blurImg}}}}
+ else if(AIR&&AIR.sib){clearRect2(simg.data,AIR.sib,0,1)}else simg.data.fill(0);
 }
 function dab(cx,cy,pr){
  var ri=pr==null?SR:Math.max(.6,SR*(SPM+(1-SPM)*pr)),
   x0=Math.max(0,Math.floor(cx-ri-2)),x1=Math.min(W-1,Math.ceil(cx+ri+2)),y0=Math.max(0,Math.floor(cy-ri-2)),y1=Math.min(W-1,Math.ceil(cy+ri+2));
  if(x1<x0||y1<y0)return;
+ if(x0<DB[0])DB[0]=x0;if(y0<DB[1])DB[1]=y0;if(x1>DB[2])DB[2]=x1;if(y1>DB[3])DB[3]=y1;
  var q=PROG/FLEN;if(q>1)q=1;
  var sd=simg.data,dd=dimg?dimg.data:null,bd=baseImg?baseImg.data:null,bl=blurImg,lim=ri+1;
  for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){
@@ -596,11 +603,15 @@ function dab(cx,cy,pr){
    if(oa<=.001)dd[i+3]=0;
    else{dd[i]=(bd[i]*ab*(1-a)+bl[i]*al*a)/oa;dd[i+1]=(bd[i+1]*ab*(1-a)+bl[i+1]*al*a)/oa;dd[i+2]=(bd[i+2]*ab*(1-a)+bl[i+2]*al*a)/oa;dd[i+3]=oa*255}}
  }
+ if(AIR)return;
  if(SM)dctx.putImageData(dimg,0,0,x0,y0,x1-x0+1,y1-y0+1);
  else sctx.putImageData(simg,0,0,x0,y0,x1-x0+1,y1-y0+1);
 }
+function flushDefer(){var b=DB;if(b[2]<b[0])return;var w=b[2]-b[0]+1,h=b[3]-b[1]+1;
+ if(SM)dctx.putImageData(dimg,0,0,b[0],b[1],w,h);else sctx.putImageData(simg,0,0,b[0],b[1],w,h)}
+var STEPK=.22;
 function seg(a,b){
- var dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),st=Math.max(1,SR*.22),n=Math.max(1,Math.ceil(d/st)),pa=a[2],pb=b[2];
+ var dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),st=Math.max(1,SR*STEPK),n=Math.max(1,Math.ceil(d/st)),pa=a[2],pb=b[2];
  for(var i=1;i<=n;i++){var f=i/n;PROG+=d/n;dab(a[0]+dx*f,a[1]+dy*f,(pa==null||pb==null)?null:pa+(pb-pa)*f)}
 }
 function spray(p){
@@ -613,7 +624,7 @@ function spray(p){
    var j=(y*W+x)*4;if(av>sd[j+3]){sd[j]=SCOL[0];sd[j+1]=SCOL[1];sd[j+2]=SCOL[2];sd[j+3]=av}
    if(x<X0)X0=x;if(y<Y0)Y0=y;if(x>X1)X1=x;if(y>Y1)Y1=y}
  }
- if(X1>=X0)sctx.putImageData(simg,0,0,X0,Y0,X1-X0+1,Y1-Y0+1);
+ if(X1>=X0){if(X0<DB[0])DB[0]=X0;if(Y0<DB[1])DB[1]=Y0;if(X1>DB[2])DB[2]=X1;if(Y1>DB[3])DB[3]=Y1;if(!AIR)sctx.putImageData(simg,0,0,X0,Y0,X1-X0+1,Y1-Y0+1)}
 }
 
 /* ---------- shapes ---------- */
@@ -768,12 +779,16 @@ function abortStroke(){
  var s=undoS.pop();if(s)restore(s);
 }
 function commit(){
- if(!down)return;down=false;clearInterval(sprayT);
+ if(!down)return;down=false;clearInterval(sprayT);if(AIR)flushDefer();
  var colored=shape||(tool!=='eraser'&&tool!=='blur');
  if(shape&&shape!=='line')finalizeShape(curP||start);
- else if(colored)dctx.drawImage(stroke,0,0);
+ else if(colored){
+  if(AIR&&!shape){var b=DB;if(b[2]>=b[0]){var bw=b[2]-b[0]+1,bh=b[3]-b[1]+1;dctx.drawImage(stroke,b[0],b[1],bw,bh,b[0],b[1],bw,bh)}}
+  else dctx.drawImage(stroke,0,0)}
  if(colored)addRecent(curRGB());
- sctx.clearRect(0,0,W,W);
+ if(AIR&&!shape){var b2=DB;if(b2[2]>=b2[0])sctx.clearRect(b2[0],b2[1],b2[2]-b2[0]+1,b2[3]-b2[1]+1);
+  AIR.dmb=b2.slice();if(colored)AIR.sib=b2.slice()}
+ else sctx.clearRect(0,0,W,W);
 }
 function beginGesture(){
  var ids=Object.keys(ptrs),a=ptrs[ids[0]],b=ptrs[ids[1]],r=$('pad').getBoundingClientRect(),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
@@ -1591,18 +1606,29 @@ function kmeans(a,K){
 /* ---- level settings ---- */
 var LVS=[null,
  {nat:12,K:3,K2:3,jit:1,wob:4.5,err:.4,tidy:0,mistake:1,
-  layers:[{tool:'crayon',tips:[0],R:20,st:1.9,len:12,fill:.6,minD:.35,op:1,pri:0}],
+  bucketFirst:1,
+  layers:[{tool:'crayon',tips:[0],R:20,st:1.9,len:12,fill:.6,minD:.35,op:1,pri:0},
+          {tool:'brush',tips:[0],R:12,st:2.6,len:6,fill:.3,minD:.3,op:.7,pri:1,two:1},
+          {tool:'spray',tips:[0],R:11,st:3,len:5,fill:.3,minD:.3,op:.8,pri:1,two:1},
+          {tool:'pen',tips:[0],R:5,st:3,len:6,fill:.2,minD:.2,op:1,pri:2,two:1,edge:1}],
   outline:{tool:'pencil',R:2.6,pr:0,partial:.7,wob:3}},
  {nat:22,K:4,K2:5,jit:.35,wob:2,err:.07,tidy:6,
   layers:[{tool:'pen',tips:[0],R:15,st:1.45,len:18,fill:.92,minD:.45,op:1,pri:0},
-          {tool:'crayon',tips:[0],R:8,st:2,len:9,fill:.4,minD:.2,op:.9,pri:1,two:1}],
+          {tool:'crayon',tips:[0],R:8,st:2,len:9,fill:.4,minD:.2,op:.9,pri:1,two:1},
+          {tool:'spray',tips:[4],R:12,st:2.4,len:6,fill:.5,minD:.3,op:.5,pri:1,two:1,dark:.7,where:'dark'},
+          {tool:'brush',tips:[1],R:10,st:2.4,len:7,fill:.5,minD:.25,op:.4,pri:1,two:1,light:.5,where:'bright'},
+          {tool:'pencil',tips:[0],R:2.4,st:2,len:7,fill:.5,minD:0,op:1,pri:2,edge:1,taper:1}],
+  bucketBg:1,bucketTip:1,
   outline:{tool:'pen',R:2.8,pr:0}},
  {nat:40,K:6,K2:9,jit:0,wob:1,err:0,tidy:5,bgSwatch:1,blur:1,blurAfter:3,blurMax:14,
   layers:[{tool:'brush',tips:[1],R:20,st:1.5,len:16,fill:1,minD:.5,op:.5,pri:0},
           {tool:'pen',tips:[0],R:12,st:1.5,len:16,fill:.95,minD:.4,op:1,pri:0},
           {tool:'crayon',tips:[0],R:7,st:1.8,len:10,fill:.75,minD:.2,op:.95,pri:1,two:1},
           {tool:'brush',tips:[1],R:11,st:2.2,len:8,fill:.8,minD:.2,op:.35,pri:1,two:1,dark:.62,where:'dark'},
-          {tool:'pencil',tips:[0],R:2.6,st:1.5,len:8,fill:.9,minD:0,op:1,pri:2,edge:1,taper:1}],
+          {tool:'pencil',tips:[0],R:2.6,st:1.5,len:8,fill:.9,minD:0,op:1,pri:2,edge:1,taper:1},
+          {tool:'spray',tips:[3,4],R:12,st:2.2,len:6,fill:.6,minD:.3,op:.45,pri:1,two:1,dark:.65,where:'dark'},
+          {tool:'pen',tips:[0],R:3.6,st:2,len:6,fill:.6,minD:0,op:1,pri:2,edge:1,two:1}],
+  lift:1,bucketBg:1,bucketTip:3,
   hl:{kind:'crayon'},outline:{tool:'pencil',R:2.4,pr:1}},
  {nat:60,K:8,K2:14,jit:0,wob:.4,err:0,tidy:0,bgSwatch:1,bucketBg:1,ground:1,lift:1,blur:1,blurAfter:4,blurMax:40,
   layers:[{tool:'brush',tips:[1],R:22,st:1.4,len:16,fill:1,minD:.5,op:.45,pri:0},
@@ -1610,7 +1636,9 @@ var LVS=[null,
           {tool:'crayon',tips:[0],R:7,st:1.8,len:9,fill:.7,minD:.15,op:.9,pri:1,two:1},
           {tool:'brush',tips:[3,4,6,7],R:13,st:2,len:9,fill:.8,minD:.2,op:.38,pri:1,two:1,dark:.6,where:'dark'},
           {tool:'brush',tips:[4,6,7],R:11,st:2.2,len:7,fill:.8,minD:.2,op:.4,pri:1,two:1,light:.55,where:'bright'},
-          {tool:'pencil',tips:[0],R:2.4,st:1.4,len:8,fill:.95,minD:0,op:1,pri:2,edge:1,taper:1}],
+          {tool:'pencil',tips:[0],R:2.4,st:1.4,len:8,fill:.95,minD:0,op:1,pri:2,edge:1,taper:1},
+          {tool:'spray',tips:[3,4,6],R:13,st:2,len:6,fill:.7,minD:.3,op:.4,pri:1,two:1,dark:.6,where:'dark'},
+          {tool:'pen',tips:[0],R:3.2,st:2,len:6,fill:.7,minD:0,op:1,pri:2,edge:1,two:1}],
   hl:{kind:'glow'},outline:{tool:'pencil',R:2.2,pr:1}}
 ];
 function rnd(a,b){return a+Math.random()*(b-a)}
@@ -1679,6 +1707,8 @@ function planAI(t,a,cf){
    if(x2<0||y2<0||x2>=a.G||y2>=a.G||!a.m[y2*a.G+x2])votes++;else votes--});
   if(votes<0)nrm=nrm.map(function(n){return [-n[0],-n[1]]});
  }
+ /* 0) pemula: mengisi seluruh kertas dengan ember dulu */
+ if(lv.bucketFirst){ops.push({k:'set',tool:'bucket',tip:0,col:lighter(hueShift(P1[Math.min(1,P1.length-1)],.3),.75),op:1,R:2,pri:0});ops.push({k:'fill',x:6,y:6})}
  /* 1) background colour (solid, with the colour swatch) */
  if(lv.bgSwatch){ops.push({k:'set',tool:'pencil',tip:0,col:pastel,op:1,R:2});ops.push({k:'bg',col:pastel})}
  /* 2) soft shadow on the ground (gradient tip: solid centre, fading edge) */
@@ -1762,7 +1792,7 @@ function planAI(t,a,cf){
  }
  /* 8) paint the background with the bucket tool (gradient tip) once the outline is closed */
  if(lv.bucketBg&&cont){
-  ops.push({k:'set',tool:'bucket',tip:6,col:lighter(hueShift(dom,.42),.5),op:.85,R:2,pri:0});
+  ops.push({k:'set',tool:'bucket',tip:lv.bucketTip!=null?lv.bucketTip:6,col:lighter(hueShift(dom,.42),.5),op:.85,R:2,pri:0});
   ops.push({k:'fill',x:10,y:10});
  }
  return ops;
@@ -1790,11 +1820,12 @@ function aiBuild(t){
  return {ops:ops,total:s,dur:dur};
 }
 function aiBegin(o){
- pushUndo();down=true;beginStroke();var R=AIR;R.cur=true;R.pj=1;R.sp=o.pts[0].slice();
+ if(tool==='eraser'||tool==='blur')pushUndo();if(tool!=='blur')AIR.bc=null;down=true;beginStroke();var R=AIR;R.cur=true;R.pj=1;R.sp=o.pts[0].slice();
  if(tool==='spray'){spray(R.sp)}else dab(R.sp[0],R.sp[1],R.sp[2]==null?null:R.sp[2]);
 }
 function aiStepPt(a,b){if(tool==='spray'){PROG+=Math.hypot(b[0]-a[0],b[1]-a[1]);spray(b)}else seg(a,b)}
-function aiEmit(o,Lt){
+function aiEmit(o,Lt){aiEmit2(o,Lt);flushDefer()}
+function aiEmit2(o,Lt){
  var R=AIR;
  while(R.pj<o.pts.length&&o.cum[R.pj]<=Lt){aiStepPt(R.sp,o.pts[R.pj]);R.sp=o.pts[R.pj].slice();R.pj++}
  if(R.pj<o.pts.length){var a0=o.cum[R.pj-1],b0=o.cum[R.pj];
@@ -1805,8 +1836,8 @@ function aiDo(o){
  if(o.k==='set'){
   tool=o.tool;shape=null;tip=o.tip||0;setFromRGB(o.col);opF=Math.max(.03,o.op);sizeF=aiSizeFor(o.R,o.tool);
   refreshSel();[].forEach.call(tipsEl.children,function(x){x.classList.toggle('sel',+x.dataset.tip===tip)});updColor();
- }else if(o.k==='bg'){pushUndo();bg=rgbStr(o.col);stageBg()}
- else if(o.k==='fill'){pushUndo();flood([o.x,o.y]);addRecent(curRGB())}
+ }else if(o.k==='bg'){bg=rgbStr(o.col);stageBg()}
+ else if(o.k==='fill'){AIR.bc=null;flood([o.x,o.y]);addRecent(curRGB())}
 }
 function aiAdvance(target){
  var R=AIR;
@@ -1821,14 +1852,27 @@ function aiAdvance(target){
  }
 }
 function aiLoop(){
- var R=AIR;if(!R||!playing)return;
+ var R=AIR;if(!R||!playing||R.skipping)return;
  var now=performance.now(),f=Math.min(1,(now-R.t0)/(R.dur*1000));
  aiAdvance(f>=1?Infinity:f*R.total);
  if(R.i>=R.ops.length){if(!R.fin)R.fin=now;if(now-R.fin>650){submit();return}}
  requestAnimationFrame(aiLoop);
 }
-function aiSkip(){var R=AIR;if(!R)return;aiAdvance(Infinity);submit()}
-function aiCleanup(){app.classList.remove('ai');$('submit').textContent='SUBMIT';$('aiRef').style.display='none';$('aiStat').style.display='none'}
+function aiSkip(){
+ var R=AIR;if(!R||R.skipping)return;R.skipping=true;STEPK=.5;$('submit').textContent='Menyelesaikan…';
+ /* selesaikan sisa gambar per potongan ~10 ms per frame supaya layar tidak membeku */
+ (function step(){
+  if(AIR!==R||!playing)return;
+  var t1=performance.now();
+  while(R.i<R.ops.length&&performance.now()-t1<10){
+   var o=R.ops[R.i];
+   if(o.k==='stroke'){if(!R.cur)aiBegin(o);aiEmit(o,o.len);commit();R.cur=false}else aiDo(o);
+   R.i++;
+  }
+  if(R.i>=R.ops.length)submit();else requestAnimationFrame(step);
+ })();
+}
+function aiCleanup(){STEPK=.22;app.classList.remove('ai');$('submit').textContent='SUBMIT';$('aiRef').style.display='none';$('aiStat').style.display='none'}
 /* prepare: reference + analysis (started when the game starts, so it is ready at the AI's turn) */
 function prepAI(t){
  if(t.prep)return t.prep;
