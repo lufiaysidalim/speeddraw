@@ -8,8 +8,9 @@
 :root{--col:#ed1c24;--ink:#111;--panel:#ececec;--accent:#ffbd59;--green:#82c025;--yel:#fcc72e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;background:#cfcfcf;font-family:"Arial Narrow",system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none}
-#app{--u:min(1vw,4.8px);max-width:480px;margin:0 auto;min-height:100vh;background:var(--panel);position:relative;overflow:hidden}
+#app{--u:min(1vw,calc(100vh/168));width:calc(var(--u)*100);margin:0 auto;min-height:100vh;background:var(--panel);position:relative;overflow:hidden}
 button{font:inherit;cursor:pointer}
+@supports (height:100dvh){#app{--u:min(1vw,calc(100dvh/168));min-height:100dvh}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .screen{display:none}.screen.on{display:block}
 </style>
