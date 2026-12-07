@@ -51,19 +51,24 @@ class Level:
     spray: bool = False
     refine_passes: int = 0               # koreksi tertutup: bandingkan kanvas vs acuan
     mistake: bool = False                # kesalahan pemula: salah hapus
+    stg: Optional[dict] = None           # resep bertahap: bayangan crayon -> dasar kuas -> blur -> spidol -> pensil
+    bucket_bg: Optional[int] = None      # ember untuk latar (nomor ujung) setelah bentuk tertutup
+    bucket_first: bool = False           # pemula: ember mengisi seluruh kertas dulu
 
 
 LEVELS: Dict[str, Level] = {
     "cupu": Level(
         "cupu", "AI Cupu", k_base=3, k_detail=0, natural_s=12,
         layers=[Layer("crayon", (0,), 20, 1.0, overlap=2.0)],
-        jitter=6, wobble=4.5, color_error=.3, gap=.3, outline="partial", outline_radius=2.6, mistake=True),
+        jitter=6, wobble=4.5, color_error=.3, gap=.3, outline="partial", outline_radius=2.6, mistake=True,
+        bucket_first=True, stg=dict(shadow="hard", grad=0, bands=1, rbase=22, blur=0, blur_r=12, marker="partial", detail=0, inner=0)),
     "biasa": Level(
         "biasa", "AI Biasa", k_base=5, k_detail=0, natural_s=26,
         layers=[Layer("pen", (0,), 15, 1.0, overlap=1.15),
                 Layer("crayon", (0,), 8, .9, band=True, priority=1, overlap=1.15)],
         jitter=1.5, wobble=1.8, color_error=.05, gap=.06, outline="full", outline_tool="pen", outline_radius=2.8,
-        eraser_tidy=True),
+        eraser_tidy=True, bucket_bg=1,
+        stg=dict(shadow="soft", grad=.6, bands=3, rbase=18, blur=.5, blur_r=12, marker="full", detail=.35, inner=0)),
     "hebat": Level(
         "hebat", "AI Hebat", k_base=8, k_detail=12, natural_s=48,
         layers=[Layer("brush", (1,), 20, .55, overlap=1.8),
@@ -72,7 +77,8 @@ LEVELS: Dict[str, Level] = {
                 Layer("brush", (4, 3), 12, .38, where="dark", tone=-.35, priority=1, overlap=1.8),
                 Layer("brush", (4,), 10, .40, where="light", tone=.45, priority=2, overlap=1.8)],
         outline="full+inner", outline_radius=2.2, outline_pressure=True,
-        background="solid", ground_shadow=True, eraser_tidy=True, blur=14, highlights="crayon"),
+        background="solid", ground_shadow=True, eraser_tidy=True, blur=14, highlights="crayon", bucket_bg=3,
+        stg=dict(shadow="soft", grad=1, bands=5, rbase=16, blur=.8, blur_r=12, marker="full", detail=.7, inner=1)),
     "jenius": Level(
         "jenius", "AI Jenius", k_base=10, k_detail=20, natural_s=75,
         layers=[Layer("brush", (1,), 22, .5, overlap=1.8),
@@ -82,8 +88,9 @@ LEVELS: Dict[str, Level] = {
                 Layer("brush", (4, 6, 7), 11, .38, where="light", tone=.50, priority=1, overlap=1.8),
                 Layer("pencil", (0,), 2.6, 1.0, palette="detail", band=True, min_delta=14, priority=2, overlap=1.4)],
         outline="full+inner", outline_radius=2.2, outline_pressure=True,
-        background="scene", ground_shadow=True, eraser_tidy=True, bucket_body=True, blur=40,
-        highlights="glow", spray=True, refine_passes=2),
+        background="solid", ground_shadow=True, eraser_tidy=True, bucket_body=True, blur=40,
+        highlights="glow", spray=True, refine_passes=0, bucket_bg=6,
+        stg=dict(shadow="soft", grad=1, bands=7, rbase=14, blur=1, blur_r=11, marker="full", detail=1, inner=1)),
 }
 ALIASES = {"1": "cupu", "2": "biasa", "3": "hebat", "4": "jenius", "ai cupu": "cupu", "ai biasa": "biasa",
            "ai hebat": "hebat", "ai jenius": "jenius"}
