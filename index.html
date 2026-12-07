@@ -253,7 +253,7 @@ function show(id){['setup','pass','game','result'].forEach(function(s){$(s).clas
 var draw=$('draw'),dctx=draw.getContext('2d',{willReadFrequently:true});
 var stroke=$('stroke'),sctx=stroke.getContext('2d');
 draw.width=draw.height=stroke.width=stroke.height=W;
-var H=355/360,S=.92,bf=.5,sizeF=.22,opF=1;
+var H=0,S=0,bf=.5,sizeF=.5,opF=.5;
 var tool='pencil',shape=null,tip=0,bg='rgb(217,217,217)',picking=false,playing=false,stabLvl=1,pressureOn=true;
 var STAB=[1,.55,.32,.18];
 
