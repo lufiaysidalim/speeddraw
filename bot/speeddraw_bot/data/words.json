@@ -1,0 +1,2930 @@
+{
+"apel": {
+"slug": "apel",
+"theme": "Buah",
+"en": "apple",
+"display": "Apel"
+},
+"pisang": {
+"slug": "pisang",
+"theme": "Buah",
+"en": "banana",
+"display": "Pisang"
+},
+"semangka": {
+"slug": "semangka",
+"theme": "Buah",
+"en": "watermelon",
+"display": "Semangka"
+},
+"jeruk": {
+"slug": "jeruk",
+"theme": "Buah",
+"en": "orange fruit",
+"display": "Jeruk"
+},
+"anggur": {
+"slug": "anggur",
+"theme": "Buah",
+"en": "grape",
+"display": "Anggur"
+},
+"nanas": {
+"slug": "nanas",
+"theme": "Buah",
+"en": "pineapple",
+"display": "Nanas"
+},
+"stroberi": {
+"slug": "stroberi",
+"theme": "Buah",
+"en": "strawberry",
+"display": "Stroberi"
+},
+"mangga": {
+"slug": "mangga",
+"theme": "Buah",
+"en": "mango",
+"display": "Mangga"
+},
+"pepaya": {
+"slug": "pepaya",
+"theme": "Buah",
+"en": "papaya",
+"display": "Pepaya"
+},
+"durian": {
+"slug": "durian",
+"theme": "Buah",
+"en": "durian",
+"display": "Durian"
+},
+"kelapa": {
+"slug": "kelapa",
+"theme": "Buah",
+"en": "coconut",
+"display": "Kelapa"
+},
+"ceri": {
+"slug": "ceri",
+"theme": "Buah",
+"en": "cherry",
+"display": "Ceri"
+},
+"pir": {
+"slug": "pir",
+"theme": "Buah",
+"en": "pear",
+"display": "Pir"
+},
+"lemon": {
+"slug": "lemon",
+"theme": "Buah",
+"en": "lemon",
+"display": "Lemon"
+},
+"melon": {
+"slug": "melon",
+"theme": "Buah",
+"en": "melon",
+"display": "Melon"
+},
+"kiwi": {
+"slug": "kiwi",
+"theme": "Buah",
+"en": "kiwifruit",
+"display": "Kiwi"
+},
+"alpukat": {
+"slug": "alpukat",
+"theme": "Buah",
+"en": "avocado",
+"display": "Alpukat"
+},
+"persik": {
+"slug": "persik",
+"theme": "Buah",
+"en": "peach",
+"display": "Persik"
+},
+"delima": {
+"slug": "delima",
+"theme": "Buah",
+"en": "pomegranate",
+"display": "Delima"
+},
+"markisa": {
+"slug": "markisa",
+"theme": "Buah",
+"en": "passion fruit",
+"display": "Markisa"
+},
+"manggis": {
+"slug": "manggis",
+"theme": "Buah",
+"en": "mangosteen",
+"display": "Manggis"
+},
+"rambutan": {
+"slug": "rambutan",
+"theme": "Buah",
+"en": "rambutan",
+"display": "Rambutan"
+},
+"salak": {
+"slug": "salak",
+"theme": "Buah",
+"en": "snake fruit",
+"display": "Salak"
+},
+"leci": {
+"slug": "leci",
+"theme": "Buah",
+"en": "lychee",
+"display": "Leci"
+},
+"buah naga": {
+"slug": "buah_naga",
+"theme": "Buah",
+"en": "dragon fruit",
+"display": "Buah naga"
+},
+"belimbing": {
+"slug": "belimbing",
+"theme": "Buah",
+"en": "carambola",
+"display": "Belimbing"
+},
+"jeruk nipis": {
+"slug": "jeruk_nipis",
+"theme": "Buah",
+"en": "lime fruit",
+"display": "Jeruk nipis"
+},
+"plum": {
+"slug": "plum",
+"theme": "Buah",
+"en": "plum",
+"display": "Plum"
+},
+"aprikot": {
+"slug": "aprikot",
+"theme": "Buah",
+"en": "apricot",
+"display": "Aprikot"
+},
+"sirsak": {
+"slug": "sirsak",
+"theme": "Buah",
+"en": "soursop",
+"display": "Sirsak"
+},
+"nangka": {
+"slug": "nangka",
+"theme": "Buah",
+"en": "jackfruit",
+"display": "Nangka"
+},
+"tomat": {
+"slug": "tomat",
+"theme": "Buah",
+"en": "tomato",
+"display": "Tomat"
+},
+"blueberry": {
+"slug": "blueberry",
+"theme": "Buah",
+"en": "blueberry",
+"display": "Blueberry"
+},
+"jambu biji": {
+"slug": "jambu_biji",
+"theme": "Buah",
+"en": "guava",
+"display": "Jambu biji"
+},
+"kurma": {
+"slug": "kurma",
+"theme": "Buah",
+"en": "date fruit",
+"display": "Kurma"
+},
+"buah ara": {
+"slug": "buah_ara",
+"theme": "Buah",
+"en": "fig",
+"display": "Buah ara"
+},
+"wortel": {
+"slug": "wortel",
+"theme": "Sayuran",
+"en": "carrot",
+"display": "Wortel"
+},
+"brokoli": {
+"slug": "brokoli",
+"theme": "Sayuran",
+"en": "broccoli",
+"display": "Brokoli"
+},
+"jagung": {
+"slug": "jagung",
+"theme": "Sayuran",
+"en": "maize",
+"display": "Jagung"
+},
+"kentang": {
+"slug": "kentang",
+"theme": "Sayuran",
+"en": "potato",
+"display": "Kentang"
+},
+"bawang bombay": {
+"slug": "bawang_bombay",
+"theme": "Sayuran",
+"en": "onion",
+"display": "Bawang bombay"
+},
+"cabai": {
+"slug": "cabai",
+"theme": "Sayuran",
+"en": "chili pepper",
+"display": "Cabai"
+},
+"timun": {
+"slug": "timun",
+"theme": "Sayuran",
+"en": "cucumber",
+"display": "Timun"
+},
+"terong": {
+"slug": "terong",
+"theme": "Sayuran",
+"en": "eggplant",
+"display": "Terong"
+},
+"jamur": {
+"slug": "jamur",
+"theme": "Sayuran",
+"en": "mushroom",
+"display": "Jamur"
+},
+"labu": {
+"slug": "labu",
+"theme": "Sayuran",
+"en": "pumpkin",
+"display": "Labu"
+},
+"bawang putih": {
+"slug": "bawang_putih",
+"theme": "Sayuran",
+"en": "garlic",
+"display": "Bawang putih"
+},
+"kol": {
+"slug": "kol",
+"theme": "Sayuran",
+"en": "cabbage",
+"display": "Kol"
+},
+"bayam": {
+"slug": "bayam",
+"theme": "Sayuran",
+"en": "spinach",
+"display": "Bayam"
+},
+"paprika": {
+"slug": "paprika",
+"theme": "Sayuran",
+"en": "bell pepper",
+"display": "Paprika"
+},
+"kacang polong": {
+"slug": "kacang_polong",
+"theme": "Sayuran",
+"en": "pea",
+"display": "Kacang polong"
+},
+"singkong": {
+"slug": "singkong",
+"theme": "Sayuran",
+"en": "cassava",
+"display": "Singkong"
+},
+"selada": {
+"slug": "selada",
+"theme": "Sayuran",
+"en": "lettuce",
+"display": "Selada"
+},
+"lobak": {
+"slug": "lobak",
+"theme": "Sayuran",
+"en": "radish",
+"display": "Lobak"
+},
+"ubi": {
+"slug": "ubi",
+"theme": "Sayuran",
+"en": "sweet potato",
+"display": "Ubi"
+},
+"kembang kol": {
+"slug": "kembang_kol",
+"theme": "Sayuran",
+"en": "cauliflower",
+"display": "Kembang kol"
+},
+"kacang panjang": {
+"slug": "kacang_panjang",
+"theme": "Sayuran",
+"en": "yardlong bean",
+"display": "Kacang panjang"
+},
+"jahe": {
+"slug": "jahe",
+"theme": "Sayuran",
+"en": "ginger",
+"display": "Jahe"
+},
+"kucing": {
+"slug": "kucing",
+"theme": "Hewan",
+"en": "cat",
+"display": "Kucing"
+},
+"gajah": {
+"slug": "gajah",
+"theme": "Hewan",
+"en": "elephant",
+"display": "Gajah"
+},
+"jerapah": {
+"slug": "jerapah",
+"theme": "Hewan",
+"en": "giraffe",
+"display": "Jerapah"
+},
+"ikan": {
+"slug": "ikan",
+"theme": "Hewan",
+"en": "fish",
+"display": "Ikan"
+},
+"kupu-kupu": {
+"slug": "kupu_kupu",
+"theme": "Hewan",
+"en": "butterfly",
+"display": "Kupu-kupu"
+},
+"burung hantu": {
+"slug": "burung_hantu",
+"theme": "Hewan",
+"en": "owl",
+"display": "Burung hantu"
+},
+"kura-kura": {
+"slug": "kura_kura",
+"theme": "Hewan",
+"en": "turtle",
+"display": "Kura-kura"
+},
+"ayam": {
+"slug": "ayam",
+"theme": "Hewan",
+"en": "chicken",
+"display": "Ayam"
+},
+"singa": {
+"slug": "singa",
+"theme": "Hewan",
+"en": "lion",
+"display": "Singa"
+},
+"kelinci": {
+"slug": "kelinci",
+"theme": "Hewan",
+"en": "rabbit",
+"display": "Kelinci"
+},
+"katak": {
+"slug": "katak",
+"theme": "Hewan",
+"en": "frog",
+"display": "Katak"
+},
+"lebah": {
+"slug": "lebah",
+"theme": "Hewan",
+"en": "bee",
+"display": "Lebah"
+},
+"anjing": {
+"slug": "anjing",
+"theme": "Hewan",
+"en": "dog",
+"display": "Anjing"
+},
+"sapi": {
+"slug": "sapi",
+"theme": "Hewan",
+"en": "cow",
+"display": "Sapi"
+},
+"kambing": {
+"slug": "kambing",
+"theme": "Hewan",
+"en": "goat",
+"display": "Kambing"
+},
+"domba": {
+"slug": "domba",
+"theme": "Hewan",
+"en": "sheep",
+"display": "Domba"
+},
+"babi": {
+"slug": "babi",
+"theme": "Hewan",
+"en": "pig",
+"display": "Babi"
+},
+"kuda": {
+"slug": "kuda",
+"theme": "Hewan",
+"en": "horse",
+"display": "Kuda"
+},
+"bebek": {
+"slug": "bebek",
+"theme": "Hewan",
+"en": "duck",
+"display": "Bebek"
+},
+"angsa": {
+"slug": "angsa",
+"theme": "Hewan",
+"en": "swan",
+"display": "Angsa"
+},
+"elang": {
+"slug": "elang",
+"theme": "Hewan",
+"en": "eagle",
+"display": "Elang"
+},
+"pinguin": {
+"slug": "pinguin",
+"theme": "Hewan",
+"en": "penguin",
+"display": "Pinguin"
+},
+"lumba-lumba": {
+"slug": "lumba_lumba",
+"theme": "Hewan",
+"en": "dolphin",
+"display": "Lumba-lumba"
+},
+"paus": {
+"slug": "paus",
+"theme": "Hewan",
+"en": "whale",
+"display": "Paus"
+},
+"hiu": {
+"slug": "hiu",
+"theme": "Hewan",
+"en": "shark",
+"display": "Hiu"
+},
+"gurita": {
+"slug": "gurita",
+"theme": "Hewan",
+"en": "octopus",
+"display": "Gurita"
+},
+"kepiting": {
+"slug": "kepiting",
+"theme": "Hewan",
+"en": "crab",
+"display": "Kepiting"
+},
+"udang": {
+"slug": "udang",
+"theme": "Hewan",
+"en": "shrimp",
+"display": "Udang"
+},
+"ubur-ubur": {
+"slug": "ubur_ubur",
+"theme": "Hewan",
+"en": "jellyfish",
+"display": "Ubur-ubur"
+},
+"bintang laut": {
+"slug": "bintang_laut",
+"theme": "Hewan",
+"en": "starfish",
+"display": "Bintang laut"
+},
+"ular": {
+"slug": "ular",
+"theme": "Hewan",
+"en": "snake",
+"display": "Ular"
+},
+"buaya": {
+"slug": "buaya",
+"theme": "Hewan",
+"en": "crocodile",
+"display": "Buaya"
+},
+"kadal": {
+"slug": "kadal",
+"theme": "Hewan",
+"en": "lizard",
+"display": "Kadal"
+},
+"bunglon": {
+"slug": "bunglon",
+"theme": "Hewan",
+"en": "chameleon",
+"display": "Bunglon"
+},
+"monyet": {
+"slug": "monyet",
+"theme": "Hewan",
+"en": "monkey",
+"display": "Monyet"
+},
+"gorila": {
+"slug": "gorila",
+"theme": "Hewan",
+"en": "gorilla",
+"display": "Gorila"
+},
+"panda": {
+"slug": "panda",
+"theme": "Hewan",
+"en": "giant panda",
+"display": "Panda"
+},
+"beruang": {
+"slug": "beruang",
+"theme": "Hewan",
+"en": "bear",
+"display": "Beruang"
+},
+"harimau": {
+"slug": "harimau",
+"theme": "Hewan",
+"en": "tiger",
+"display": "Harimau"
+},
+"zebra": {
+"slug": "zebra",
+"theme": "Hewan",
+"en": "zebra",
+"display": "Zebra"
+},
+"kangguru": {
+"slug": "kangguru",
+"theme": "Hewan",
+"en": "kangaroo",
+"display": "Kangguru"
+},
+"koala": {
+"slug": "koala",
+"theme": "Hewan",
+"en": "koala",
+"display": "Koala"
+},
+"rusa": {
+"slug": "rusa",
+"theme": "Hewan",
+"en": "deer",
+"display": "Rusa"
+},
+"serigala": {
+"slug": "serigala",
+"theme": "Hewan",
+"en": "wolf",
+"display": "Serigala"
+},
+"rubah": {
+"slug": "rubah",
+"theme": "Hewan",
+"en": "fox",
+"display": "Rubah"
+},
+"tupai": {
+"slug": "tupai",
+"theme": "Hewan",
+"en": "squirrel",
+"display": "Tupai"
+},
+"kelelawar": {
+"slug": "kelelawar",
+"theme": "Hewan",
+"en": "bat",
+"display": "Kelelawar"
+},
+"semut": {
+"slug": "semut",
+"theme": "Hewan",
+"en": "ant",
+"display": "Semut"
+},
+"laba-laba": {
+"slug": "laba_laba",
+"theme": "Hewan",
+"en": "spider",
+"display": "Laba-laba"
+},
+"siput": {
+"slug": "siput",
+"theme": "Hewan",
+"en": "snail",
+"display": "Siput"
+},
+"capung": {
+"slug": "capung",
+"theme": "Hewan",
+"en": "dragonfly",
+"display": "Capung"
+},
+"kumbang": {
+"slug": "kumbang",
+"theme": "Hewan",
+"en": "beetle",
+"display": "Kumbang"
+},
+"badak": {
+"slug": "badak",
+"theme": "Hewan",
+"en": "rhinoceros",
+"display": "Badak"
+},
+"kuda nil": {
+"slug": "kuda_nil",
+"theme": "Hewan",
+"en": "hippopotamus",
+"display": "Kuda nil"
+},
+"unta": {
+"slug": "unta",
+"theme": "Hewan",
+"en": "camel",
+"display": "Unta"
+},
+"flamingo": {
+"slug": "flamingo",
+"theme": "Hewan",
+"en": "flamingo",
+"display": "Flamingo"
+},
+"merak": {
+"slug": "merak",
+"theme": "Hewan",
+"en": "peacock",
+"display": "Merak"
+},
+"burung beo": {
+"slug": "burung_beo",
+"theme": "Hewan",
+"en": "parrot",
+"display": "Burung beo"
+},
+"landak": {
+"slug": "landak",
+"theme": "Hewan",
+"en": "hedgehog",
+"display": "Landak"
+},
+"cumi-cumi": {
+"slug": "cumi_cumi",
+"theme": "Hewan",
+"en": "squid",
+"display": "Cumi-cumi"
+},
+"kalajengking": {
+"slug": "kalajengking",
+"theme": "Hewan",
+"en": "scorpion",
+"display": "Kalajengking"
+},
+"belalang": {
+"slug": "belalang",
+"theme": "Hewan",
+"en": "grasshopper",
+"display": "Belalang"
+},
+"komodo": {
+"slug": "komodo",
+"theme": "Hewan",
+"en": "komodo dragon",
+"display": "Komodo"
+},
+"orangutan": {
+"slug": "orangutan",
+"theme": "Hewan",
+"en": "orangutan",
+"display": "Orangutan"
+},
+"pizza": {
+"slug": "pizza",
+"theme": "Makanan",
+"en": "pizza",
+"display": "Pizza"
+},
+"bakso": {
+"slug": "bakso",
+"theme": "Makanan",
+"en": "meatball",
+"display": "Bakso"
+},
+"burger": {
+"slug": "burger",
+"theme": "Makanan",
+"en": "hamburger",
+"display": "Burger"
+},
+"es krim": {
+"slug": "es_krim",
+"theme": "Makanan",
+"en": "ice cream",
+"display": "Es krim"
+},
+"donat": {
+"slug": "donat",
+"theme": "Makanan",
+"en": "doughnut",
+"display": "Donat"
+},
+"sate": {
+"slug": "sate",
+"theme": "Makanan",
+"en": "satay",
+"display": "Sate"
+},
+"nasi goreng": {
+"slug": "nasi_goreng",
+"theme": "Makanan",
+"en": "fried rice",
+"display": "Nasi goreng"
+},
+"kue ulang tahun": {
+"slug": "kue_ulang_tahun",
+"theme": "Makanan",
+"en": "birthday cake",
+"display": "Kue ulang tahun"
+},
+"roti": {
+"slug": "roti",
+"theme": "Makanan",
+"en": "bread",
+"display": "Roti"
+},
+"telur": {
+"slug": "telur",
+"theme": "Makanan",
+"en": "egg",
+"display": "Telur"
+},
+"popcorn": {
+"slug": "popcorn",
+"theme": "Makanan",
+"en": "popcorn",
+"display": "Popcorn"
+},
+"kopi": {
+"slug": "kopi",
+"theme": "Makanan",
+"en": "coffee",
+"display": "Kopi"
+},
+"spageti": {
+"slug": "spageti",
+"theme": "Makanan",
+"en": "spaghetti",
+"display": "Spageti"
+},
+"sushi": {
+"slug": "sushi",
+"theme": "Makanan",
+"en": "sushi",
+"display": "Sushi"
+},
+"mi": {
+"slug": "mi",
+"theme": "Makanan",
+"en": "noodle",
+"display": "Mi"
+},
+"roti bakar": {
+"slug": "roti_bakar",
+"theme": "Makanan",
+"en": "toast",
+"display": "Roti bakar"
+},
+"keju": {
+"slug": "keju",
+"theme": "Makanan",
+"en": "cheese",
+"display": "Keju"
+},
+"cokelat": {
+"slug": "cokelat",
+"theme": "Makanan",
+"en": "chocolate",
+"display": "Cokelat"
+},
+"permen": {
+"slug": "permen",
+"theme": "Makanan",
+"en": "candy",
+"display": "Permen"
+},
+"lolipop": {
+"slug": "lolipop",
+"theme": "Makanan",
+"en": "lollipop",
+"display": "Lolipop"
+},
+"kue kering": {
+"slug": "kue_kering",
+"theme": "Makanan",
+"en": "cookie",
+"display": "Kue kering"
+},
+"cupcake": {
+"slug": "cupcake",
+"theme": "Makanan",
+"en": "cupcake",
+"display": "Cupcake"
+},
+"pancake": {
+"slug": "pancake",
+"theme": "Makanan",
+"en": "pancake",
+"display": "Pancake"
+},
+"wafel": {
+"slug": "wafel",
+"theme": "Makanan",
+"en": "waffle",
+"display": "Wafel"
+},
+"sandwich": {
+"slug": "sandwich",
+"theme": "Makanan",
+"en": "sandwich",
+"display": "Sandwich"
+},
+"hot dog": {
+"slug": "hot_dog",
+"theme": "Makanan",
+"en": "hot dog",
+"display": "Hot dog"
+},
+"kentang goreng": {
+"slug": "kentang_goreng",
+"theme": "Makanan",
+"en": "french fries",
+"display": "Kentang goreng"
+},
+"ayam goreng": {
+"slug": "ayam_goreng",
+"theme": "Makanan",
+"en": "fried chicken",
+"display": "Ayam goreng"
+},
+"tahu": {
+"slug": "tahu",
+"theme": "Makanan",
+"en": "tofu",
+"display": "Tahu"
+},
+"tempe": {
+"slug": "tempe",
+"theme": "Makanan",
+"en": "tempeh",
+"display": "Tempe"
+},
+"rendang": {
+"slug": "rendang",
+"theme": "Makanan",
+"en": "rendang",
+"display": "Rendang"
+},
+"gado-gado": {
+"slug": "gado_gado",
+"theme": "Makanan",
+"en": "gado-gado",
+"display": "Gado-gado"
+},
+"tumpeng": {
+"slug": "tumpeng",
+"theme": "Makanan",
+"en": "tumpeng",
+"display": "Tumpeng"
+},
+"martabak": {
+"slug": "martabak",
+"theme": "Makanan",
+"en": "martabak",
+"display": "Martabak"
+},
+"es teh": {
+"slug": "es_teh",
+"theme": "Makanan",
+"en": "iced tea",
+"display": "Es teh"
+},
+"susu": {
+"slug": "susu",
+"theme": "Makanan",
+"en": "milk",
+"display": "Susu"
+},
+"madu": {
+"slug": "madu",
+"theme": "Makanan",
+"en": "honey",
+"display": "Madu"
+},
+"permen kapas": {
+"slug": "permen_kapas",
+"theme": "Makanan",
+"en": "cotton candy",
+"display": "Permen kapas"
+},
+"taco": {
+"slug": "taco",
+"theme": "Makanan",
+"en": "taco",
+"display": "Taco"
+},
+"dimsum": {
+"slug": "dimsum",
+"theme": "Makanan",
+"en": "dim sum",
+"display": "Dimsum"
+},
+"ramen": {
+"slug": "ramen",
+"theme": "Makanan",
+"en": "ramen",
+"display": "Ramen"
+},
+"salad": {
+"slug": "salad",
+"theme": "Makanan",
+"en": "salad",
+"display": "Salad"
+},
+"croissant": {
+"slug": "croissant",
+"theme": "Makanan",
+"en": "croissant",
+"display": "Croissant"
+},
+"pretzel": {
+"slug": "pretzel",
+"theme": "Makanan",
+"en": "pretzel",
+"display": "Pretzel"
+},
+"kue lapis": {
+"slug": "kue_lapis",
+"theme": "Makanan",
+"en": "layer cake",
+"display": "Kue lapis"
+},
+"sup": {
+"slug": "sup",
+"theme": "Makanan",
+"en": "soup",
+"display": "Sup"
+},
+"mobil": {
+"slug": "mobil",
+"theme": "Kendaraan",
+"en": "car",
+"display": "Mobil"
+},
+"sepeda": {
+"slug": "sepeda",
+"theme": "Kendaraan",
+"en": "bicycle",
+"display": "Sepeda"
+},
+"pesawat": {
+"slug": "pesawat",
+"theme": "Kendaraan",
+"en": "airplane",
+"display": "Pesawat"
+},
+"kapal": {
+"slug": "kapal",
+"theme": "Kendaraan",
+"en": "ship",
+"display": "Kapal"
+},
+"becak": {
+"slug": "becak",
+"theme": "Kendaraan",
+"en": "cycle rickshaw",
+"display": "Becak"
+},
+"motor": {
+"slug": "motor",
+"theme": "Kendaraan",
+"en": "motorcycle",
+"display": "Motor"
+},
+"kereta api": {
+"slug": "kereta_api",
+"theme": "Kendaraan",
+"en": "train",
+"display": "Kereta api"
+},
+"roket": {
+"slug": "roket",
+"theme": "Kendaraan",
+"en": "rocket",
+"display": "Roket"
+},
+"bus": {
+"slug": "bus",
+"theme": "Kendaraan",
+"en": "bus",
+"display": "Bus"
+},
+"helikopter": {
+"slug": "helikopter",
+"theme": "Kendaraan",
+"en": "helicopter",
+"display": "Helikopter"
+},
+"truk": {
+"slug": "truk",
+"theme": "Kendaraan",
+"en": "truck",
+"display": "Truk"
+},
+"skuter": {
+"slug": "skuter",
+"theme": "Kendaraan",
+"en": "scooter",
+"display": "Skuter"
+},
+"ambulans": {
+"slug": "ambulans",
+"theme": "Kendaraan",
+"en": "ambulance",
+"display": "Ambulans"
+},
+"mobil polisi": {
+"slug": "mobil_polisi",
+"theme": "Kendaraan",
+"en": "police car",
+"display": "Mobil polisi"
+},
+"mobil pemadam": {
+"slug": "mobil_pemadam",
+"theme": "Kendaraan",
+"en": "fire engine",
+"display": "Mobil pemadam"
+},
+"taksi": {
+"slug": "taksi",
+"theme": "Kendaraan",
+"en": "taxi",
+"display": "Taksi"
+},
+"perahu": {
+"slug": "perahu",
+"theme": "Kendaraan",
+"en": "boat",
+"display": "Perahu"
+},
+"kapal selam": {
+"slug": "kapal_selam",
+"theme": "Kendaraan",
+"en": "submarine",
+"display": "Kapal selam"
+},
+"balon udara": {
+"slug": "balon_udara",
+"theme": "Kendaraan",
+"en": "hot air balloon",
+"display": "Balon udara"
+},
+"traktor": {
+"slug": "traktor",
+"theme": "Kendaraan",
+"en": "tractor",
+"display": "Traktor"
+},
+"ekskavator": {
+"slug": "ekskavator",
+"theme": "Kendaraan",
+"en": "excavator",
+"display": "Ekskavator"
+},
+"bajaj": {
+"slug": "bajaj",
+"theme": "Kendaraan",
+"en": "auto rickshaw",
+"display": "Bajaj"
+},
+"delman": {
+"slug": "delman",
+"theme": "Kendaraan",
+"en": "horse-drawn carriage",
+"display": "Delman"
+},
+"kapal layar": {
+"slug": "kapal_layar",
+"theme": "Kendaraan",
+"en": "sailboat",
+"display": "Kapal layar"
+},
+"kapal pesiar": {
+"slug": "kapal_pesiar",
+"theme": "Kendaraan",
+"en": "cruise ship",
+"display": "Kapal pesiar"
+},
+"skateboard": {
+"slug": "skateboard",
+"theme": "Kendaraan",
+"en": "skateboard",
+"display": "Skateboard"
+},
+"kereta gantung": {
+"slug": "kereta_gantung",
+"theme": "Kendaraan",
+"en": "cable car",
+"display": "Kereta gantung"
+},
+"gerobak": {
+"slug": "gerobak",
+"theme": "Kendaraan",
+"en": "cart",
+"display": "Gerobak"
+},
+"mobil balap": {
+"slug": "mobil_balap",
+"theme": "Kendaraan",
+"en": "race car",
+"display": "Mobil balap"
+},
+"sepeda roda tiga": {
+"slug": "sepeda_roda_tiga",
+"theme": "Kendaraan",
+"en": "tricycle",
+"display": "Sepeda roda tiga"
+},
+"jet ski": {
+"slug": "jet_ski",
+"theme": "Kendaraan",
+"en": "jet ski",
+"display": "Jet ski"
+},
+"bulldozer": {
+"slug": "bulldozer",
+"theme": "Kendaraan",
+"en": "bulldozer",
+"display": "Bulldozer"
+},
+"karavan": {
+"slug": "karavan",
+"theme": "Kendaraan",
+"en": "caravan",
+"display": "Karavan"
+},
+"kano": {
+"slug": "kano",
+"theme": "Kendaraan",
+"en": "canoe",
+"display": "Kano"
+},
+"gunung": {
+"slug": "gunung",
+"theme": "Alam",
+"en": "mountain",
+"display": "Gunung"
+},
+"pelangi": {
+"slug": "pelangi",
+"theme": "Alam",
+"en": "rainbow",
+"display": "Pelangi"
+},
+"pohon": {
+"slug": "pohon",
+"theme": "Alam",
+"en": "tree",
+"display": "Pohon"
+},
+"matahari": {
+"slug": "matahari",
+"theme": "Alam",
+"en": "sun",
+"display": "Matahari"
+},
+"bulan": {
+"slug": "bulan",
+"theme": "Alam",
+"en": "moon",
+"display": "Bulan"
+},
+"awan": {
+"slug": "awan",
+"theme": "Alam",
+"en": "cloud",
+"display": "Awan"
+},
+"ombak": {
+"slug": "ombak",
+"theme": "Alam",
+"en": "wave",
+"display": "Ombak"
+},
+"bunga": {
+"slug": "bunga",
+"theme": "Alam",
+"en": "flower",
+"display": "Bunga"
+},
+"pulau": {
+"slug": "pulau",
+"theme": "Alam",
+"en": "island",
+"display": "Pulau"
+},
+"petir": {
+"slug": "petir",
+"theme": "Alam",
+"en": "lightning",
+"display": "Petir"
+},
+"api unggun": {
+"slug": "api_unggun",
+"theme": "Alam",
+"en": "campfire",
+"display": "Api unggun"
+},
+"air terjun": {
+"slug": "air_terjun",
+"theme": "Alam",
+"en": "waterfall",
+"display": "Air terjun"
+},
+"bintang": {
+"slug": "bintang",
+"theme": "Alam",
+"en": "star",
+"display": "Bintang"
+},
+"sungai": {
+"slug": "sungai",
+"theme": "Alam",
+"en": "river",
+"display": "Sungai"
+},
+"danau": {
+"slug": "danau",
+"theme": "Alam",
+"en": "lake",
+"display": "Danau"
+},
+"pantai": {
+"slug": "pantai",
+"theme": "Alam",
+"en": "beach",
+"display": "Pantai"
+},
+"hutan": {
+"slug": "hutan",
+"theme": "Alam",
+"en": "forest",
+"display": "Hutan"
+},
+"gua": {
+"slug": "gua",
+"theme": "Alam",
+"en": "cave",
+"display": "Gua"
+},
+"gunung berapi": {
+"slug": "gunung_berapi",
+"theme": "Alam",
+"en": "volcano",
+"display": "Gunung berapi"
+},
+"kepingan salju": {
+"slug": "kepingan_salju",
+"theme": "Alam",
+"en": "snowflake",
+"display": "Kepingan salju"
+},
+"hujan": {
+"slug": "hujan",
+"theme": "Alam",
+"en": "rain",
+"display": "Hujan"
+},
+"tornado": {
+"slug": "tornado",
+"theme": "Alam",
+"en": "tornado",
+"display": "Tornado"
+},
+"kaktus": {
+"slug": "kaktus",
+"theme": "Alam",
+"en": "cactus",
+"display": "Kaktus"
+},
+"daun": {
+"slug": "daun",
+"theme": "Alam",
+"en": "leaf",
+"display": "Daun"
+},
+"batu": {
+"slug": "batu",
+"theme": "Alam",
+"en": "rock",
+"display": "Batu"
+},
+"gurun": {
+"slug": "gurun",
+"theme": "Alam",
+"en": "desert",
+"display": "Gurun"
+},
+"padang rumput": {
+"slug": "padang_rumput",
+"theme": "Alam",
+"en": "meadow",
+"display": "Padang rumput"
+},
+"sawah": {
+"slug": "sawah",
+"theme": "Alam",
+"en": "rice field",
+"display": "Sawah"
+},
+"planet": {
+"slug": "planet",
+"theme": "Alam",
+"en": "planet",
+"display": "Planet"
+},
+"bumi": {
+"slug": "bumi",
+"theme": "Alam",
+"en": "earth",
+"display": "Bumi"
+},
+"komet": {
+"slug": "komet",
+"theme": "Alam",
+"en": "comet",
+"display": "Komet"
+},
+"galaksi": {
+"slug": "galaksi",
+"theme": "Alam",
+"en": "galaxy",
+"display": "Galaksi"
+},
+"terumbu karang": {
+"slug": "terumbu_karang",
+"theme": "Alam",
+"en": "coral reef",
+"display": "Terumbu karang"
+},
+"bunga matahari": {
+"slug": "bunga_matahari",
+"theme": "Alam",
+"en": "sunflower",
+"display": "Bunga matahari"
+},
+"mawar": {
+"slug": "mawar",
+"theme": "Alam",
+"en": "rose",
+"display": "Mawar"
+},
+"tulip": {
+"slug": "tulip",
+"theme": "Alam",
+"en": "tulip",
+"display": "Tulip"
+},
+"bambu": {
+"slug": "bambu",
+"theme": "Alam",
+"en": "bamboo",
+"display": "Bambu"
+},
+"pohon palem": {
+"slug": "pohon_palem",
+"theme": "Alam",
+"en": "palm tree",
+"display": "Pohon palem"
+},
+"salju": {
+"slug": "salju",
+"theme": "Alam",
+"en": "snowman",
+"display": "Salju"
+},
+"es": {
+"slug": "es",
+"theme": "Alam",
+"en": "iceberg",
+"display": "Es"
+},
+"kursi": {
+"slug": "kursi",
+"theme": "Benda",
+"en": "chair",
+"display": "Kursi"
+},
+"jam": {
+"slug": "jam",
+"theme": "Benda",
+"en": "clock",
+"display": "Jam"
+},
+"kacamata": {
+"slug": "kacamata",
+"theme": "Benda",
+"en": "glasses",
+"display": "Kacamata"
+},
+"payung": {
+"slug": "payung",
+"theme": "Benda",
+"en": "umbrella",
+"display": "Payung"
+},
+"lampu": {
+"slug": "lampu",
+"theme": "Benda",
+"en": "lamp",
+"display": "Lampu"
+},
+"kunci": {
+"slug": "kunci",
+"theme": "Benda",
+"en": "key",
+"display": "Kunci"
+},
+"topi": {
+"slug": "topi",
+"theme": "Benda",
+"en": "hat",
+"display": "Topi"
+},
+"sepatu": {
+"slug": "sepatu",
+"theme": "Benda",
+"en": "shoe",
+"display": "Sepatu"
+},
+"kamera": {
+"slug": "kamera",
+"theme": "Benda",
+"en": "camera",
+"display": "Kamera"
+},
+"telepon": {
+"slug": "telepon",
+"theme": "Benda",
+"en": "telephone",
+"display": "Telepon"
+},
+"buku": {
+"slug": "buku",
+"theme": "Benda",
+"en": "book",
+"display": "Buku"
+},
+"meja": {
+"slug": "meja",
+"theme": "Benda",
+"en": "table",
+"display": "Meja"
+},
+"tempat tidur": {
+"slug": "tempat_tidur",
+"theme": "Benda",
+"en": "bed",
+"display": "Tempat tidur"
+},
+"sofa": {
+"slug": "sofa",
+"theme": "Benda",
+"en": "couch",
+"display": "Sofa"
+},
+"lemari": {
+"slug": "lemari",
+"theme": "Benda",
+"en": "wardrobe",
+"display": "Lemari"
+},
+"cermin": {
+"slug": "cermin",
+"theme": "Benda",
+"en": "mirror",
+"display": "Cermin"
+},
+"pintu": {
+"slug": "pintu",
+"theme": "Benda",
+"en": "door",
+"display": "Pintu"
+},
+"jendela": {
+"slug": "jendela",
+"theme": "Benda",
+"en": "window",
+"display": "Jendela"
+},
+"gunting": {
+"slug": "gunting",
+"theme": "Benda",
+"en": "scissors",
+"display": "Gunting"
+},
+"pensil": {
+"slug": "pensil",
+"theme": "Benda",
+"en": "pencil",
+"display": "Pensil"
+},
+"penghapus": {
+"slug": "penghapus",
+"theme": "Benda",
+"en": "eraser",
+"display": "Penghapus"
+},
+"penggaris": {
+"slug": "penggaris",
+"theme": "Benda",
+"en": "ruler",
+"display": "Penggaris"
+},
+"tas": {
+"slug": "tas",
+"theme": "Benda",
+"en": "bag",
+"display": "Tas"
+},
+"ransel": {
+"slug": "ransel",
+"theme": "Benda",
+"en": "backpack",
+"display": "Ransel"
+},
+"koper": {
+"slug": "koper",
+"theme": "Benda",
+"en": "suitcase",
+"display": "Koper"
+},
+"gelas": {
+"slug": "gelas",
+"theme": "Benda",
+"en": "drinking glass",
+"display": "Gelas"
+},
+"cangkir": {
+"slug": "cangkir",
+"theme": "Benda",
+"en": "cup",
+"display": "Cangkir"
+},
+"piring": {
+"slug": "piring",
+"theme": "Benda",
+"en": "plate",
+"display": "Piring"
+},
+"sendok": {
+"slug": "sendok",
+"theme": "Benda",
+"en": "spoon",
+"display": "Sendok"
+},
+"garpu": {
+"slug": "garpu",
+"theme": "Benda",
+"en": "fork",
+"display": "Garpu"
+},
+"pisau": {
+"slug": "pisau",
+"theme": "Benda",
+"en": "knife",
+"display": "Pisau"
+},
+"panci": {
+"slug": "panci",
+"theme": "Benda",
+"en": "cooking pot",
+"display": "Panci"
+},
+"teko": {
+"slug": "teko",
+"theme": "Benda",
+"en": "teapot",
+"display": "Teko"
+},
+"botol": {
+"slug": "botol",
+"theme": "Benda",
+"en": "bottle",
+"display": "Botol"
+},
+"kulkas": {
+"slug": "kulkas",
+"theme": "Benda",
+"en": "refrigerator",
+"display": "Kulkas"
+},
+"televisi": {
+"slug": "televisi",
+"theme": "Benda",
+"en": "television",
+"display": "Televisi"
+},
+"laptop": {
+"slug": "laptop",
+"theme": "Benda",
+"en": "laptop",
+"display": "Laptop"
+},
+"komputer": {
+"slug": "komputer",
+"theme": "Benda",
+"en": "computer",
+"display": "Komputer"
+},
+"remote": {
+"slug": "remote",
+"theme": "Benda",
+"en": "remote control",
+"display": "Remote"
+},
+"baterai": {
+"slug": "baterai",
+"theme": "Benda",
+"en": "battery",
+"display": "Baterai"
+},
+"bohlam": {
+"slug": "bohlam",
+"theme": "Benda",
+"en": "light bulb",
+"display": "Bohlam"
+},
+"kipas": {
+"slug": "kipas",
+"theme": "Benda",
+"en": "fan",
+"display": "Kipas"
+},
+"setrika": {
+"slug": "setrika",
+"theme": "Benda",
+"en": "clothes iron",
+"display": "Setrika"
+},
+"sikat gigi": {
+"slug": "sikat_gigi",
+"theme": "Benda",
+"en": "toothbrush",
+"display": "Sikat gigi"
+},
+"sabun": {
+"slug": "sabun",
+"theme": "Benda",
+"en": "soap",
+"display": "Sabun"
+},
+"handuk": {
+"slug": "handuk",
+"theme": "Benda",
+"en": "towel",
+"display": "Handuk"
+},
+"sisir": {
+"slug": "sisir",
+"theme": "Benda",
+"en": "comb",
+"display": "Sisir"
+},
+"kalender": {
+"slug": "kalender",
+"theme": "Benda",
+"en": "calendar",
+"display": "Kalender"
+},
+"gembok": {
+"slug": "gembok",
+"theme": "Benda",
+"en": "padlock",
+"display": "Gembok"
+},
+"palu": {
+"slug": "palu",
+"theme": "Benda",
+"en": "hammer",
+"display": "Palu"
+},
+"obeng": {
+"slug": "obeng",
+"theme": "Benda",
+"en": "screwdriver",
+"display": "Obeng"
+},
+"kompas": {
+"slug": "kompas",
+"theme": "Benda",
+"en": "compass",
+"display": "Kompas"
+},
+"teleskop": {
+"slug": "teleskop",
+"theme": "Benda",
+"en": "telescope",
+"display": "Teleskop"
+},
+"balon": {
+"slug": "balon",
+"theme": "Benda",
+"en": "balloon",
+"display": "Balon"
+},
+"hadiah": {
+"slug": "hadiah",
+"theme": "Benda",
+"en": "gift",
+"display": "Hadiah"
+},
+"lilin": {
+"slug": "lilin",
+"theme": "Benda",
+"en": "candle",
+"display": "Lilin"
+},
+"boneka beruang": {
+"slug": "boneka_beruang",
+"theme": "Benda",
+"en": "teddy bear",
+"display": "Boneka beruang"
+},
+"layang-layang": {
+"slug": "layang_layang",
+"theme": "Benda",
+"en": "kite",
+"display": "Layang-layang"
+},
+"mahkota": {
+"slug": "mahkota",
+"theme": "Benda",
+"en": "crown",
+"display": "Mahkota"
+},
+"koin": {
+"slug": "koin",
+"theme": "Benda",
+"en": "coin",
+"display": "Koin"
+},
+"peta": {
+"slug": "peta",
+"theme": "Benda",
+"en": "map",
+"display": "Peta"
+},
+"bendera": {
+"slug": "bendera",
+"theme": "Benda",
+"en": "flag",
+"display": "Bendera"
+},
+"lonceng": {
+"slug": "lonceng",
+"theme": "Benda",
+"en": "bell",
+"display": "Lonceng"
+},
+"kompor": {
+"slug": "kompor",
+"theme": "Benda",
+"en": "stove",
+"display": "Kompor"
+},
+"ember": {
+"slug": "ember",
+"theme": "Benda",
+"en": "bucket",
+"display": "Ember"
+},
+"sapu": {
+"slug": "sapu",
+"theme": "Benda",
+"en": "broom",
+"display": "Sapu"
+},
+"tangga": {
+"slug": "tangga",
+"theme": "Benda",
+"en": "ladder",
+"display": "Tangga"
+},
+"jangkar": {
+"slug": "jangkar",
+"theme": "Benda",
+"en": "anchor",
+"display": "Jangkar"
+},
+"kapak": {
+"slug": "kapak",
+"theme": "Benda",
+"en": "axe",
+"display": "Kapak"
+},
+"cincin": {
+"slug": "cincin",
+"theme": "Benda",
+"en": "ring",
+"display": "Cincin"
+},
+"kalung": {
+"slug": "kalung",
+"theme": "Benda",
+"en": "necklace",
+"display": "Kalung"
+},
+"dadu": {
+"slug": "dadu",
+"theme": "Benda",
+"en": "dice",
+"display": "Dadu"
+},
+"ponsel": {
+"slug": "ponsel",
+"theme": "Benda",
+"en": "smartphone",
+"display": "Ponsel"
+},
+"dokter": {
+"slug": "dokter",
+"theme": "Profesi",
+"en": "physician",
+"display": "Dokter"
+},
+"polisi": {
+"slug": "polisi",
+"theme": "Profesi",
+"en": "police officer",
+"display": "Polisi"
+},
+"pemadam kebakaran": {
+"slug": "pemadam_kebakaran",
+"theme": "Profesi",
+"en": "firefighter",
+"display": "Pemadam kebakaran"
+},
+"koki": {
+"slug": "koki",
+"theme": "Profesi",
+"en": "chef",
+"display": "Koki"
+},
+"guru": {
+"slug": "guru",
+"theme": "Profesi",
+"en": "teacher",
+"display": "Guru"
+},
+"petani": {
+"slug": "petani",
+"theme": "Profesi",
+"en": "farmer",
+"display": "Petani"
+},
+"nelayan": {
+"slug": "nelayan",
+"theme": "Profesi",
+"en": "fisherman",
+"display": "Nelayan"
+},
+"astronot": {
+"slug": "astronot",
+"theme": "Profesi",
+"en": "astronaut",
+"display": "Astronot"
+},
+"pilot": {
+"slug": "pilot",
+"theme": "Profesi",
+"en": "pilot",
+"display": "Pilot"
+},
+"tentara": {
+"slug": "tentara",
+"theme": "Profesi",
+"en": "soldier",
+"display": "Tentara"
+},
+"perawat": {
+"slug": "perawat",
+"theme": "Profesi",
+"en": "nurse",
+"display": "Perawat"
+},
+"pelukis": {
+"slug": "pelukis",
+"theme": "Profesi",
+"en": "painter",
+"display": "Pelukis"
+},
+"penyanyi": {
+"slug": "penyanyi",
+"theme": "Profesi",
+"en": "singer",
+"display": "Penyanyi"
+},
+"petinju": {
+"slug": "petinju",
+"theme": "Profesi",
+"en": "boxer",
+"display": "Petinju"
+},
+"detektif": {
+"slug": "detektif",
+"theme": "Profesi",
+"en": "detective",
+"display": "Detektif"
+},
+"badut": {
+"slug": "badut",
+"theme": "Profesi",
+"en": "clown",
+"display": "Badut"
+},
+"bajak laut": {
+"slug": "bajak_laut",
+"theme": "Profesi",
+"en": "pirate",
+"display": "Bajak laut"
+},
+"tukang kayu": {
+"slug": "tukang_kayu",
+"theme": "Profesi",
+"en": "carpenter",
+"display": "Tukang kayu"
+},
+"penjahit": {
+"slug": "penjahit",
+"theme": "Profesi",
+"en": "tailor",
+"display": "Penjahit"
+},
+"fotografer": {
+"slug": "fotografer",
+"theme": "Profesi",
+"en": "photographer",
+"display": "Fotografer"
+},
+"penari": {
+"slug": "penari",
+"theme": "Profesi",
+"en": "dancer",
+"display": "Penari"
+},
+"penyelam": {
+"slug": "penyelam",
+"theme": "Profesi",
+"en": "scuba diver",
+"display": "Penyelam"
+},
+"kurir": {
+"slug": "kurir",
+"theme": "Profesi",
+"en": "courier",
+"display": "Kurir"
+},
+"satpam": {
+"slug": "satpam",
+"theme": "Profesi",
+"en": "security guard",
+"display": "Satpam"
+},
+"ilmuwan": {
+"slug": "ilmuwan",
+"theme": "Profesi",
+"en": "scientist",
+"display": "Ilmuwan"
+},
+"supir": {
+"slug": "supir",
+"theme": "Profesi",
+"en": "driver",
+"display": "Supir"
+},
+"dalang": {
+"slug": "dalang",
+"theme": "Profesi",
+"en": "puppeteer",
+"display": "Dalang"
+},
+"tukang cukur": {
+"slug": "tukang_cukur",
+"theme": "Profesi",
+"en": "barber",
+"display": "Tukang cukur"
+},
+"penyihir": {
+"slug": "penyihir",
+"theme": "Fantasi",
+"en": "wizard",
+"display": "Penyihir"
+},
+"ksatria": {
+"slug": "ksatria",
+"theme": "Fantasi",
+"en": "knight",
+"display": "Ksatria"
+},
+"putri duyung": {
+"slug": "putri_duyung",
+"theme": "Fantasi",
+"en": "mermaid",
+"display": "Putri duyung"
+},
+"peri": {
+"slug": "peri",
+"theme": "Fantasi",
+"en": "fairy",
+"display": "Peri"
+},
+"ninja": {
+"slug": "ninja",
+"theme": "Fantasi",
+"en": "ninja",
+"display": "Ninja"
+},
+"robot": {
+"slug": "robot",
+"theme": "Fantasi",
+"en": "robot",
+"display": "Robot"
+},
+"hantu": {
+"slug": "hantu",
+"theme": "Fantasi",
+"en": "ghost",
+"display": "Hantu"
+},
+"vampir": {
+"slug": "vampir",
+"theme": "Fantasi",
+"en": "vampire",
+"display": "Vampir"
+},
+"naga": {
+"slug": "naga",
+"theme": "Fantasi",
+"en": "dragon",
+"display": "Naga"
+},
+"unicorn": {
+"slug": "unicorn",
+"theme": "Fantasi",
+"en": "unicorn",
+"display": "Unicorn"
+},
+"alien": {
+"slug": "alien",
+"theme": "Fantasi",
+"en": "extraterrestrial",
+"display": "Alien"
+},
+"raja": {
+"slug": "raja",
+"theme": "Fantasi",
+"en": "king",
+"display": "Raja"
+},
+"ratu": {
+"slug": "ratu",
+"theme": "Fantasi",
+"en": "queen",
+"display": "Ratu"
+},
+"raksasa": {
+"slug": "raksasa",
+"theme": "Fantasi",
+"en": "giant",
+"display": "Raksasa"
+},
+"kurcaci": {
+"slug": "kurcaci",
+"theme": "Fantasi",
+"en": "dwarf",
+"display": "Kurcaci"
+},
+"zombie": {
+"slug": "zombie",
+"theme": "Fantasi",
+"en": "zombie",
+"display": "Zombie"
+},
+"monster": {
+"slug": "monster",
+"theme": "Fantasi",
+"en": "monster",
+"display": "Monster"
+},
+"pahlawan super": {
+"slug": "pahlawan_super",
+"theme": "Fantasi",
+"en": "superhero",
+"display": "Pahlawan super"
+},
+"putri": {
+"slug": "putri",
+"theme": "Fantasi",
+"en": "princess",
+"display": "Putri"
+},
+"pangeran": {
+"slug": "pangeran",
+"theme": "Fantasi",
+"en": "prince",
+"display": "Pangeran"
+},
+"peti harta karun": {
+"slug": "peti_harta_karun",
+"theme": "Fantasi",
+"en": "treasure chest",
+"display": "Peti harta karun"
+},
+"tongkat sihir": {
+"slug": "tongkat_sihir",
+"theme": "Fantasi",
+"en": "magic wand",
+"display": "Tongkat sihir"
+},
+"ramuan": {
+"slug": "ramuan",
+"theme": "Fantasi",
+"en": "potion",
+"display": "Ramuan"
+},
+"istana": {
+"slug": "istana",
+"theme": "Fantasi",
+"en": "castle",
+"display": "Istana"
+},
+"garuda": {
+"slug": "garuda",
+"theme": "Fantasi",
+"en": "garuda",
+"display": "Garuda"
+},
+"barong": {
+"slug": "barong",
+"theme": "Fantasi",
+"en": "barong",
+"display": "Barong"
+},
+"wayang": {
+"slug": "wayang",
+"theme": "Fantasi",
+"en": "wayang",
+"display": "Wayang"
+},
+"sepak bola": {
+"slug": "sepak_bola",
+"theme": "Olahraga",
+"en": "association football",
+"display": "Sepak bola"
+},
+"basket": {
+"slug": "basket",
+"theme": "Olahraga",
+"en": "basketball",
+"display": "Basket"
+},
+"voli": {
+"slug": "voli",
+"theme": "Olahraga",
+"en": "volleyball",
+"display": "Voli"
+},
+"bulu tangkis": {
+"slug": "bulu_tangkis",
+"theme": "Olahraga",
+"en": "badminton",
+"display": "Bulu tangkis"
+},
+"tenis": {
+"slug": "tenis",
+"theme": "Olahraga",
+"en": "tennis",
+"display": "Tenis"
+},
+"renang": {
+"slug": "renang",
+"theme": "Olahraga",
+"en": "swimming",
+"display": "Renang"
+},
+"tinju": {
+"slug": "tinju",
+"theme": "Olahraga",
+"en": "boxing",
+"display": "Tinju"
+},
+"panahan": {
+"slug": "panahan",
+"theme": "Olahraga",
+"en": "archery",
+"display": "Panahan"
+},
+"golf": {
+"slug": "golf",
+"theme": "Olahraga",
+"en": "golf",
+"display": "Golf"
+},
+"berkuda": {
+"slug": "berkuda",
+"theme": "Olahraga",
+"en": "equestrian",
+"display": "Berkuda"
+},
+"selancar": {
+"slug": "selancar",
+"theme": "Olahraga",
+"en": "surfing",
+"display": "Selancar"
+},
+"ski": {
+"slug": "ski",
+"theme": "Olahraga",
+"en": "skiing",
+"display": "Ski"
+},
+"angkat besi": {
+"slug": "angkat_besi",
+"theme": "Olahraga",
+"en": "weightlifting",
+"display": "Angkat besi"
+},
+"senam": {
+"slug": "senam",
+"theme": "Olahraga",
+"en": "gymnastics",
+"display": "Senam"
+},
+"lari": {
+"slug": "lari",
+"theme": "Olahraga",
+"en": "running",
+"display": "Lari"
+},
+"catur": {
+"slug": "catur",
+"theme": "Olahraga",
+"en": "chess",
+"display": "Catur"
+},
+"dayung": {
+"slug": "dayung",
+"theme": "Olahraga",
+"en": "rowing",
+"display": "Dayung"
+},
+"bowling": {
+"slug": "bowling",
+"theme": "Olahraga",
+"en": "bowling",
+"display": "Bowling"
+},
+"biliar": {
+"slug": "biliar",
+"theme": "Olahraga",
+"en": "billiards",
+"display": "Biliar"
+},
+"tenis meja": {
+"slug": "tenis_meja",
+"theme": "Olahraga",
+"en": "table tennis",
+"display": "Tenis meja"
+},
+"memancing": {
+"slug": "memancing",
+"theme": "Olahraga",
+"en": "fishing",
+"display": "Memancing"
+},
+"panjat tebing": {
+"slug": "panjat_tebing",
+"theme": "Olahraga",
+"en": "rock climbing",
+"display": "Panjat tebing"
+},
+"yoga": {
+"slug": "yoga",
+"theme": "Olahraga",
+"en": "yoga",
+"display": "Yoga"
+},
+"sepak takraw": {
+"slug": "sepak_takraw",
+"theme": "Olahraga",
+"en": "sepak takraw",
+"display": "Sepak takraw"
+},
+"pencak silat": {
+"slug": "pencak_silat",
+"theme": "Olahraga",
+"en": "pencak silat",
+"display": "Pencak silat"
+},
+"bisbol": {
+"slug": "bisbol",
+"theme": "Olahraga",
+"en": "baseball",
+"display": "Bisbol"
+},
+"hoki": {
+"slug": "hoki",
+"theme": "Olahraga",
+"en": "ice hockey",
+"display": "Hoki"
+},
+"skate": {
+"slug": "skate",
+"theme": "Olahraga",
+"en": "skateboarding",
+"display": "Skate"
+},
+"bersepeda": {
+"slug": "bersepeda",
+"theme": "Olahraga",
+"en": "cycling",
+"display": "Bersepeda"
+},
+"menembak": {
+"slug": "menembak",
+"theme": "Olahraga",
+"en": "shooting sport",
+"display": "Menembak"
+},
+"rumah": {
+"slug": "rumah",
+"theme": "Tempat",
+"en": "house",
+"display": "Rumah"
+},
+"sekolah": {
+"slug": "sekolah",
+"theme": "Tempat",
+"en": "school",
+"display": "Sekolah"
+},
+"rumah sakit": {
+"slug": "rumah_sakit",
+"theme": "Tempat",
+"en": "hospital",
+"display": "Rumah sakit"
+},
+"masjid": {
+"slug": "masjid",
+"theme": "Tempat",
+"en": "mosque",
+"display": "Masjid"
+},
+"gereja": {
+"slug": "gereja",
+"theme": "Tempat",
+"en": "church",
+"display": "Gereja"
+},
+"pasar": {
+"slug": "pasar",
+"theme": "Tempat",
+"en": "market",
+"display": "Pasar"
+},
+"bandara": {
+"slug": "bandara",
+"theme": "Tempat",
+"en": "airport",
+"display": "Bandara"
+},
+"stasiun": {
+"slug": "stasiun",
+"theme": "Tempat",
+"en": "railway station",
+"display": "Stasiun"
+},
+"jembatan": {
+"slug": "jembatan",
+"theme": "Tempat",
+"en": "bridge",
+"display": "Jembatan"
+},
+"menara": {
+"slug": "menara",
+"theme": "Tempat",
+"en": "tower",
+"display": "Menara"
+},
+"piramida": {
+"slug": "piramida",
+"theme": "Tempat",
+"en": "pyramid",
+"display": "Piramida"
+},
+"candi": {
+"slug": "candi",
+"theme": "Tempat",
+"en": "temple",
+"display": "Candi"
+},
+"kastil": {
+"slug": "kastil",
+"theme": "Tempat",
+"en": "castle",
+"display": "Kastil"
+},
+"tenda": {
+"slug": "tenda",
+"theme": "Tempat",
+"en": "tent",
+"display": "Tenda"
+},
+"mercusuar": {
+"slug": "mercusuar",
+"theme": "Tempat",
+"en": "lighthouse",
+"display": "Mercusuar"
+},
+"taman": {
+"slug": "taman",
+"theme": "Tempat",
+"en": "park",
+"display": "Taman"
+},
+"kebun binatang": {
+"slug": "kebun_binatang",
+"theme": "Tempat",
+"en": "zoo",
+"display": "Kebun binatang"
+},
+"toko": {
+"slug": "toko",
+"theme": "Tempat",
+"en": "shop",
+"display": "Toko"
+},
+"perpustakaan": {
+"slug": "perpustakaan",
+"theme": "Tempat",
+"en": "library",
+"display": "Perpustakaan"
+},
+"stadion": {
+"slug": "stadion",
+"theme": "Tempat",
+"en": "stadium",
+"display": "Stadion"
+},
+"kolam renang": {
+"slug": "kolam_renang",
+"theme": "Tempat",
+"en": "swimming pool",
+"display": "Kolam renang"
+},
+"pom bensin": {
+"slug": "pom_bensin",
+"theme": "Tempat",
+"en": "gas station",
+"display": "Pom bensin"
+},
+"pabrik": {
+"slug": "pabrik",
+"theme": "Tempat",
+"en": "factory",
+"display": "Pabrik"
+},
+"gedung pencakar langit": {
+"slug": "gedung_pencakar_langit",
+"theme": "Tempat",
+"en": "skyscraper",
+"display": "Gedung pencakar langit"
+},
+"gubuk": {
+"slug": "gubuk",
+"theme": "Tempat",
+"en": "hut",
+"display": "Gubuk"
+},
+"iglo": {
+"slug": "iglo",
+"theme": "Tempat",
+"en": "igloo",
+"display": "Iglo"
+},
+"air mancur": {
+"slug": "air_mancur",
+"theme": "Tempat",
+"en": "fountain",
+"display": "Air mancur"
+},
+"kincir angin": {
+"slug": "kincir_angin",
+"theme": "Tempat",
+"en": "windmill",
+"display": "Kincir angin"
+},
+"hotel": {
+"slug": "hotel",
+"theme": "Tempat",
+"en": "hotel",
+"display": "Hotel"
+},
+"bioskop": {
+"slug": "bioskop",
+"theme": "Tempat",
+"en": "movie theater",
+"display": "Bioskop"
+},
+"monas": {
+"slug": "monas",
+"theme": "Tempat",
+"en": "national monument",
+"display": "Monas"
+},
+"borobudur": {
+"slug": "borobudur",
+"theme": "Tempat",
+"en": "borobudur",
+"display": "Borobudur"
+},
+"pura": {
+"slug": "pura",
+"theme": "Tempat",
+"en": "pura",
+"display": "Pura"
+},
+"rumah adat": {
+"slug": "rumah_adat",
+"theme": "Tempat",
+"en": "traditional house",
+"display": "Rumah adat"
+},
+"menara eiffel": {
+"slug": "menara_eiffel",
+"theme": "Tempat",
+"en": "eiffel tower",
+"display": "Menara Eiffel"
+},
+"tembok besar": {
+"slug": "tembok_besar",
+"theme": "Tempat",
+"en": "great wall",
+"display": "Tembok besar"
+},
+"kaos": {
+"slug": "kaos",
+"theme": "Pakaian",
+"en": "t-shirt",
+"display": "Kaos"
+},
+"celana": {
+"slug": "celana",
+"theme": "Pakaian",
+"en": "trousers",
+"display": "Celana"
+},
+"rok": {
+"slug": "rok",
+"theme": "Pakaian",
+"en": "skirt",
+"display": "Rok"
+},
+"gaun": {
+"slug": "gaun",
+"theme": "Pakaian",
+"en": "dress",
+"display": "Gaun"
+},
+"jaket": {
+"slug": "jaket",
+"theme": "Pakaian",
+"en": "jacket",
+"display": "Jaket"
+},
+"sweter": {
+"slug": "sweter",
+"theme": "Pakaian",
+"en": "sweater",
+"display": "Sweter"
+},
+"kemeja": {
+"slug": "kemeja",
+"theme": "Pakaian",
+"en": "shirt",
+"display": "Kemeja"
+},
+"dasi": {
+"slug": "dasi",
+"theme": "Pakaian",
+"en": "necktie",
+"display": "Dasi"
+},
+"sarung tangan": {
+"slug": "sarung_tangan",
+"theme": "Pakaian",
+"en": "glove",
+"display": "Sarung tangan"
+},
+"kaus kaki": {
+"slug": "kaus_kaki",
+"theme": "Pakaian",
+"en": "sock",
+"display": "Kaus kaki"
+},
+"sandal": {
+"slug": "sandal",
+"theme": "Pakaian",
+"en": "sandal",
+"display": "Sandal"
+},
+"sepatu bot": {
+"slug": "sepatu_bot",
+"theme": "Pakaian",
+"en": "boot",
+"display": "Sepatu bot"
+},
+"syal": {
+"slug": "syal",
+"theme": "Pakaian",
+"en": "scarf",
+"display": "Syal"
+},
+"baret": {
+"slug": "baret",
+"theme": "Pakaian",
+"en": "beret",
+"display": "Baret"
+},
+"helm": {
+"slug": "helm",
+"theme": "Pakaian",
+"en": "helmet",
+"display": "Helm"
+},
+"jas": {
+"slug": "jas",
+"theme": "Pakaian",
+"en": "suit",
+"display": "Jas"
+},
+"piyama": {
+"slug": "piyama",
+"theme": "Pakaian",
+"en": "pajamas",
+"display": "Piyama"
+},
+"baju renang": {
+"slug": "baju_renang",
+"theme": "Pakaian",
+"en": "swimsuit",
+"display": "Baju renang"
+},
+"batik": {
+"slug": "batik",
+"theme": "Pakaian",
+"en": "batik",
+"display": "Batik"
+},
+"kebaya": {
+"slug": "kebaya",
+"theme": "Pakaian",
+"en": "kebaya",
+"display": "Kebaya"
+},
+"peci": {
+"slug": "peci",
+"theme": "Pakaian",
+"en": "songkok",
+"display": "Peci"
+},
+"kerudung": {
+"slug": "kerudung",
+"theme": "Pakaian",
+"en": "hijab",
+"display": "Kerudung"
+},
+"jam tangan": {
+"slug": "jam_tangan",
+"theme": "Pakaian",
+"en": "wristwatch",
+"display": "Jam tangan"
+},
+"tas tangan": {
+"slug": "tas_tangan",
+"theme": "Pakaian",
+"en": "handbag",
+"display": "Tas tangan"
+},
+"dompet": {
+"slug": "dompet",
+"theme": "Pakaian",
+"en": "wallet",
+"display": "Dompet"
+},
+"topi koki": {
+"slug": "topi_koki",
+"theme": "Pakaian",
+"en": "chef hat",
+"display": "Topi koki"
+},
+"jubah": {
+"slug": "jubah",
+"theme": "Pakaian",
+"en": "cloak",
+"display": "Jubah"
+},
+"sabuk": {
+"slug": "sabuk",
+"theme": "Pakaian",
+"en": "belt",
+"display": "Sabuk"
+},
+"gitar": {
+"slug": "gitar",
+"theme": "Musik",
+"en": "guitar",
+"display": "Gitar"
+},
+"piano": {
+"slug": "piano",
+"theme": "Musik",
+"en": "piano",
+"display": "Piano"
+},
+"drum": {
+"slug": "drum",
+"theme": "Musik",
+"en": "drum kit",
+"display": "Drum"
+},
+"biola": {
+"slug": "biola",
+"theme": "Musik",
+"en": "violin",
+"display": "Biola"
+},
+"terompet": {
+"slug": "terompet",
+"theme": "Musik",
+"en": "trumpet",
+"display": "Terompet"
+},
+"seruling": {
+"slug": "seruling",
+"theme": "Musik",
+"en": "flute",
+"display": "Seruling"
+},
+"saksofon": {
+"slug": "saksofon",
+"theme": "Musik",
+"en": "saxophone",
+"display": "Saksofon"
+},
+"harmonika": {
+"slug": "harmonika",
+"theme": "Musik",
+"en": "harmonica",
+"display": "Harmonika"
+},
+"angklung": {
+"slug": "angklung",
+"theme": "Musik",
+"en": "angklung",
+"display": "Angklung"
+},
+"gamelan": {
+"slug": "gamelan",
+"theme": "Musik",
+"en": "gamelan",
+"display": "Gamelan"
+},
+"ukulele": {
+"slug": "ukulele",
+"theme": "Musik",
+"en": "ukulele",
+"display": "Ukulele"
+},
+"harpa": {
+"slug": "harpa",
+"theme": "Musik",
+"en": "harp",
+"display": "Harpa"
+},
+"akordeon": {
+"slug": "akordeon",
+"theme": "Musik",
+"en": "accordion",
+"display": "Akordeon"
+},
+"mikrofon": {
+"slug": "mikrofon",
+"theme": "Musik",
+"en": "microphone",
+"display": "Mikrofon"
+},
+"headphone": {
+"slug": "headphone",
+"theme": "Musik",
+"en": "headphones",
+"display": "Headphone"
+},
+"tuba": {
+"slug": "tuba",
+"theme": "Musik",
+"en": "tuba",
+"display": "Tuba"
+},
+"rebana": {
+"slug": "rebana",
+"theme": "Musik",
+"en": "tambourine",
+"display": "Rebana"
+},
+"xilofon": {
+"slug": "xilofon",
+"theme": "Musik",
+"en": "xylophone",
+"display": "Xilofon"
+},
+"gong": {
+"slug": "gong",
+"theme": "Musik",
+"en": "gong",
+"display": "Gong"
+},
+"cello": {
+"slug": "cello",
+"theme": "Musik",
+"en": "cello",
+"display": "Cello"
+},
+"organ": {
+"slug": "organ",
+"theme": "Musik",
+"en": "organ",
+"display": "Organ"
+},
+"kendang": {
+"slug": "kendang",
+"theme": "Musik",
+"en": "kendang",
+"display": "Kendang"
+},
+"sasando": {
+"slug": "sasando",
+"theme": "Musik",
+"en": "sasando",
+"display": "Sasando"
+},
+"kolintang": {
+"slug": "kolintang",
+"theme": "Musik",
+"en": "kolintang",
+"display": "Kolintang"
+}
+}
