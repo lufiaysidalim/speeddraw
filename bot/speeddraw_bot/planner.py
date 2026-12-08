@@ -824,9 +824,12 @@ class Planner:
                 picks[kind] = (xs[sel], ys[sel], dirs)
 
             for kind, col in (("glow", (255, 255, 255)), ("dark", (50, 50, 58))):
-                if kind not in picks:
+                if kind not in picks or lv.name == "jenius":
                     continue
                 xs_, ys_, dirs = picks[kind]
+                if lv.name == "hebat":
+                    keep_ = max(1, int(np.ceil(len(xs_) * .4)))
+                    xs_, ys_ = xs_[:keep_], ys_[:keep_]
                 # sapuan kuas allfill (tip 1) memanjang mengikuti bagian benda: opacity 20% ukuran besar, lalu 40% ukuran kecil
                 streaks = []
                 for x_, y_ in zip(xs_, ys_):
@@ -848,7 +851,8 @@ class Planner:
                                 pts_.insert(0, (px_, py_))
                     if len(pts_) > 3:
                         streaks.append(np.array(pts_) * F + F / 2)
-                for op_, rr, k0, k1_ in ((.2, Rglow * 2.4, 0, 1.0), (.4, Rglow * 1.0, .2, .8)):
+                passes_ = ((.2, Rglow * 2.4, 0, 1.0),) if lv.name == "hebat" else ((.2, Rglow * 2.4, 0, 1.0), (.4, Rglow * 1.0, .2, .8))
+                for op_, rr, k0, k1_ in passes_:
                     self.set("brush", 1, col, rr, op_, 2)
                     for st_ in streaks:
                         n_ = len(st_)
@@ -883,7 +887,7 @@ class Planner:
             self.marks.append((len(self.ops), 'cv'))
             cvg = {}
             for l, cm, cts, w in parts:
-                if cm.sum() < min_am * 2 or l == bg_lab or w < Wpx * .06:
+                if lv.name in ("jenius", "hebat") or cm.sum() < min_am * 2 or l == bg_lab or w < Wpx * .06:
                     continue
                 ysp, xsp = np.nonzero(cm)
                 pcx_, pcy_ = xsp.mean() * F + F / 2, ysp.mean() * F + F / 2
@@ -1164,6 +1168,31 @@ class Planner:
             self.set("pencil", 1, dkv(adj(tuple(palb[l]), b), .9, 12), d2 / 2, .8, 1)
             for ch in chs:
                 self.stroke(ch, "pencil", pri=1, wobble=0, jitter=False)
+        # 14) sentuhan akhir: garis sangat tebal putih di sudut kiri-atas, warna gelap objek di sudut kanan-bawah; spidol allfill opacity 90%
+        self.marks.append((len(self.ops), 'rim'))
+        cl_ = [(q, nr) for q, nr in contours_canvas(self.mask, 2.0, 3.2) if len(q) >= 20]
+        if cl_:
+            q, nr = max(cl_, key=lambda t: len(t[0]))
+            n_ = len(q)
+            Rrim = max(5.0, .6 * bd(Wpx * .6))
+            off = Rrim * .3
+            half = max(5, int(round(n_ * .05)))
+            sm = q[:, 0] + q[:, 1]
+            iu, idn = int(np.argmin(sm)), int(np.argmax(sm))
+
+            def arc(c0):
+                idx = [(c0 + k) % n_ for k in range(-half, half + 1)]
+                return q[idx] - nr[idx] * off
+
+            au, ad = arc(iu), arc(idn)
+            cd = ad[half]
+            lb = label_at(qb, cd)
+            r_, c_ = cell(cd)
+            cc = adj(tuple(palb[lb]), int(band[r_, c_])) if lb >= 0 else (60, 60, 60)
+            self.set("pen", 1, (255, 255, 255), Rrim, .9, 0)
+            self.stroke(au, "pen", pri=0, taper=True, wobble=0, jitter=False)
+            self.set("pen", 1, dkv(cc, .55, 40), Rrim, .9, 0)
+            self.stroke(ad, "pen", pri=0, taper=True, wobble=0, jitter=False)
         ends = [m[0] for m in self.marks[1:]] + [len(self.ops)]
         for (st, nm), en in zip(self.marks, ends):
             for o in self.ops[st:en]:
@@ -1227,7 +1256,7 @@ def make_plan(image, level="jenius", budget_s: Optional[float] = None, seed: int
             break
     pl, ops = best
     ops = fit_budget(ops, natural * 1.6, np.random.default_rng(seed + 7))
-    SH = dict(sh=3.5, br=16, bl=4, bb=3, sp=16, pe=16, rd=4, de=8, gl=5, fb=3, cv=4, ao=3, tx=3, pl=7, ed=5, rf=2, hl=2, ol=7.2, op=7.2, ep=6)
+    SH = dict(sh=3.5, br=16, bl=4, bb=3, sp=16, pe=16, rd=4, de=8, gl=5, fb=3, cv=4, ao=3, tx=3, pl=7, ed=5, rf=2, hl=2, ol=7.2, op=7.2, ep=6, rim=4)
     sums = {}
     for o in ops:
         if o.get("ph"):
