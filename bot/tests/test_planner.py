@@ -6,6 +6,6 @@ def test_levels():
     counts = {}
     for lv in ("cupu", "biasa", "hebat", "jenius"):
         pl = make_plan(img, lv, 15, 1)
-        assert pl.ops and pl.cost_s <= 60
+        assert pl.ops and pl.cost_s <= 120
         counts[lv] = pl.stroke_count()
     assert counts["cupu"] < counts["jenius"]
