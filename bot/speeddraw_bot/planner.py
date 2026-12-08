@@ -482,29 +482,45 @@ class Planner:
     # kiri-atas + bayangan gelap kanan-bawah -> 6 ember latar.
     # =====================================================================================
     def staged(self):
+        self.marks = []
         lv, S, a = self.lv, self.lv.stg, self.a
         x0, y0, x1, y1 = a.bbox
         wG, hG = x1 - x0 + 1, y1 - y0 + 1
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         Wpx = max(wG, hG) * F
         nb = int(S["bands"])
+        RM = S.get("rmul", 1.0)
         yy, xx = np.mgrid[:G, :G]
         u = np.clip(((xx - cx) / (wG / 2) + (yy - cy) / (hG / 2)) / 2, -1, 1)
         band = np.round((u + 1) / 2 * (nb - 1)).astype(int) if nb > 1 else np.zeros((G, G), int)
 
         def adj(c, b):
+            """gradasi: kiri-atas sampai 40% lebih terang, kanan-bawah sampai 50% lebih gelap."""
             ub = ((b / (nb - 1) * 2 - 1) if nb > 1 else 0) * S["grad"]
-            return lighter(c, .2 * -ub) if ub < 0 else darker(c, 1 - .3 * ub)
+            return lighter(c, .4 * -ub) if ub < 0 else darker(c, 1 - .5 * ub)
 
+        def edge_col(c, k):
+            l = .3 * c[0] + .59 * c[1] + .11 * c[2]
+            return darker(c, k - .28 * min(1, max(0, (l - 110) / 140)))
+
+        def bd(w):
+            """tebal dasar (diameter px) mengikuti lebar bagian: pena 100%, spidol 180%, kuas 250%."""
+            return float(np.clip(w * .06, 2.4, 14)) * RM
+
+        ubm = (band / (nb - 1) * 2 - 1 if nb > 1 else np.zeros((G, G))) * S["grad"]
+        t = a.rgb.astype(np.float32)
+        lt = np.clip(-ubm, 0, 1)[..., None] * .4
+        dk = 1 - np.clip(ubm, 0, 1)[..., None] * .5
+        self.target_adj = np.clip((t + (255 - t) * lt) * dk, 0, 255)
         qb, qd = self.qb, self.qd
         palb = qb.palette.copy()
         for i in range(len(palb)):
             if lv.color_error and self.rng.random() < lv.color_error:
                 palb[i] = hsv_shift(tuple(palb[i]), self.rng.choice([-1, 1]) * self.rng.uniform(.06, .22))
         dist = ndi.distance_transform_edt(self.mask)
-        shR = max(7.0, Wpx * .05)
-        Rm = max(2.6, Wpx * .014)
-        Rd = max(1.3, Rm * .4)
+        tot = int(self.mask.sum())
+        shR = max(7.0, Wpx * .05) * RM
+        Rglow = max(2.0, Wpx * .012) * RM
 
         def cell(pt):
             return int(np.clip(pt[1] / F, 0, G - 1)), int(np.clip(pt[0] / F, 0, G - 1))
@@ -518,49 +534,88 @@ class Planner:
             win = win[win >= 0]
             return int(np.bincount(win).argmax()) if len(win) else 0
 
+        def parts_of(K, min_cells):
+            """bagian benda = bidang berbentuk/berwarna berbeda: (label, mask, kontur-kanvas, lebar-px)."""
+            res = []
+            for l in range(len(K.palette)):
+                lab, n = ndi.label(K.labels == l)
+                for c in range(1, n + 1):
+                    cm = lab == c
+                    if cm.sum() < min_cells:
+                        continue
+                    w = 2 * float(ndi.distance_transform_edt(cm).max()) * F
+                    cts = [q for q, nr in contours_canvas(cm, 2.0, 3.0)] if cm.sum() >= 8 else []
+                    res.append((l, cm, cts, w))
+            return res
+
+        def runs_of(q, maxlen, min_d=2.4):
+            out, run = [], []
+            for pt in q:
+                if dist[cell(pt)] > min_d:
+                    run.append(pt)
+                else:
+                    if len(run) > 3:
+                        out += [np.array(run[i:i + maxlen]) for i in range(0, len(run) - 1, maxlen - 1) if len(run[i:i + maxlen]) > 2]
+                    run = []
+            if len(run) > 3:
+                out += [np.array(run[i:i + maxlen]) for i in range(0, len(run) - 1, maxlen - 1) if len(run[i:i + maxlen]) > 2]
+            return out
+
         # 1) pemula: ember mengisi kertas; warna latar
         if lv.bucket_first:
             self.set("bucket", 0, lighter(hsv_shift(tuple(palb[min(1, len(palb) - 1)]), .3), .75), 2, 1.0, 0)
             self.ops.append(dict(op="fill", x=18.0, y=18.0, pri=0))
-        bgc = self.background()
-        # 2) bayangan datar di kanan-bawah
-        shy = min(G - 2, y1 + hG * .012) * F
-        sx0 = (x0 + wG * .14) * F
-        sx1 = min(G - 2, x1 + wG * .1) * F
+        self.background()
+        self.marks.append((len(self.ops), 'sh'))
+        # 3b) bayangan (setelah kuas dasar): crayon abu gelap, infill solid opacity 0%; oval datar kiri-kanan lancip di kanan-bawah
+        shcx = min(G - 2, cx + wG * .12) * F
+        shcy = min(G - 2, y1 + hG * .02) * F
+        half = wG * .46 * F
+        nrow = int(S.get("sh_rows", 5))
         rows = []
-        for j in range(4):
-            yj = min(CANVAS - 2, shy + j * shR * .5)
-            sh = wG * .03 * j * F
-            rows.append(np.array([[min(CANVAS - 2, sx0 + sh), yj], [min(CANVAS - 2, sx1 + sh * .5), yj + self.rng.uniform(-1, 1)]]))
+        for j in range(nrow):
+            tt = (j / (nrow - 1)) * 2 - 1 if nrow > 1 else 0
+            hw = half * (1 - abs(tt) ** 1.7)
+            if hw < 3:
+                continue
+            yj = min(CANVAS - 2, shcy + tt * shR * .5 * (nrow - 1) / 2)
+            rows.append(np.array([[max(1, shcx - hw), yj], [min(CANVAS - 2, shcx + hw), yj + self.rng.uniform(-1, 1)]]))
         soft = S["shadow"] == "soft"
         self.set("crayon", 4 if soft else 0, (46, 46, 52), shR, .03 if soft else .6, 0)
         for r in rows:
             self.stroke(r, "crayon", pri=0, wobble=lv.wobble * .4, jitter=False)
-        # 3) kuas solid warna dasar + gradasi
-        R = S["rbase"] * self.coarse
-        rg = R / F
-        er = max(1, int(round(.95 * rg)))
-        body = ndi.binary_erosion(self.mask, structure=cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * er + 1,) * 2))
-        order = np.argsort(-qb.areas)
+        self.marks.append((len(self.ops), 'br'))
+        # 3) kuas (infill solid opacity 0%) warna dasar; ukuran 250% tebal dasar mengikuti lebar tiap bagian; gradasi
+        btip = int(S.get("brush_tip", 4))
+        bop = .03 if btip else 1.0
         angle = self.rng.uniform(0, 180) if lv.jitter else 40
-        for l in order:
-            for b in range(nb):
-                reg = (qb.labels == l) & (band == b)
-                if reg.sum() < 8:
-                    continue
-                pm = ndi.binary_dilation(reg, iterations=max(1, int(rg * .5))) & body
-                if pm.sum() < 4:
-                    continue
-                strokes = self.hatch(pm, R, .5, angle + self.rng.uniform(-8, 8), lv.gap * .3)
-                if not strokes:
-                    continue
-                self.set("brush", 0, adj(tuple(palb[l]), b), R, 1.0, 0)
+
+        def fill(k_rad, min_r, tool, tip2, op2, pri2, min_cells=3):
+            """isi tiap bagian benda dengan warna dasar + gradasi (hatch) memakai tool/ukuran tertentu."""
+            items = []
+            for l, cm, cts, w in parts_of(qb, min_cells):
+                R = float(np.clip(k_rad * bd(w), min_r, 22)) * (1 + (self.coarse - 1) * .6)
+                rg = R / F
+                er = max(0, int(round(.6 * rg)))
+                inner = ndi.binary_erosion(cm & self.mask, structure=cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * er + 1,) * 2)) if er else cm
+                if inner.sum() < 3:
+                    inner = cm
+                for b in range(nb):
+                    reg = inner & (band == b)
+                    if reg.sum() < 3:
+                        continue
+                    strokes = self.hatch(reg, R, .4, angle + self.rng.uniform(-8, 8), lv.gap * .3)
+                    if strokes:
+                        items.append((l, b, round(R * 2), strokes))
+            for l, b, d2, strokes in sorted(items, key=lambda t: (t[0], t[1], t[2])):
+                self.set(tool, tip2, adj(tuple(palb[l]), b), d2 / 2, op2, pri2)
                 for s in strokes:
                     sc = self.to_canvas(pts_grid=s)
                     pts = resample(sc, 14) if path_len(sc) > 14 else sc
-                    self.stroke(pts, "brush", pri=0, wobble=lv.wobble * .9, jitter=False)
-        # kuas kecil menyusuri tepi (rapi sampai garis bentuk)
-        Rr = max(4.0, Wpx * .012)
+                    self.stroke(pts, tool, pri=pri2, wobble=lv.wobble * .6, jitter=False)
+
+        fill(1.25, 3.5, "brush", btip, bop, 0)
+        Rr = max(4.0, Wpx * .012) * RM
         conts = contours_canvas(self.mask, 2.0, 3.2)
         groups = {}
         for q, nr in conts:
@@ -573,33 +628,37 @@ class Planner:
                 r, c = cell(mid)
                 groups.setdefault((label_at(qb, mid), int(band[r, c])), []).append(ch)
         for (l, b), chs in sorted(groups.items()):
-            self.set("brush", 0, adj(tuple(palb[l]), b), Rr, 1.0, 0)
+            self.set("brush", btip, adj(tuple(palb[l]), b), Rr, bop, 0)
             for ch in chs:
                 self.stroke(ch, "brush", pri=0, wobble=lv.wobble * .4, jitter=False)
-        # 4) blur
-        if S["blur"] > 0:
-            self.set("blur", 0, None, shR * .9, .5, 1)
-            for r in rows:
-                self.stroke(r, "blur", pri=1, wobble=0, jitter=False)
+        self.marks.append((len(self.ops), 'bl'))
+        # 4) blur (allfill solid) menyapu seluruh kanvas secara rata, sapuan besar
+        if S.get("sweep", 0) > 0:
             rb = S["blur_r"]
-            self.set("blur", 0, None, rb, .6, 1)
-            inner = ndi.binary_erosion(self.mask, iterations=2)
-            for k, st in enumerate(self.hatch(inner, rb, 1.5 / max(.4, S["blur"]), 0, 0)):
-                if k % 2:
-                    st = st[::-1]
-                self.stroke(self.to_canvas(pts_grid=st), "blur", pri=1, wobble=0, jitter=False)
-            rbe = max(3.0, Wpx * .008)
-            self.set("blur", 0, None, rbe, .8, 1)
-            for q, nr in conts:
-                qi = q - nr * (rbe * .5)
-                for ci, s0 in enumerate(range(0, len(qi), 22)):
-                    if S["blur"] < .7 and ci % 2:
-                        continue
-                    ch = qi[s0:s0 + 23]
-                    if len(ch) > 1:
-                        self.stroke(ch, "blur", pri=1, wobble=0, jitter=False)
+            step = max(8.0, rb * .8)
+            self.set("blur", 0, None, rb, 1.0, 1)
+            k, yv = 0, 0.0
+            while yv <= CANVAS - 1 + step * .5:
+                yc = min(CANVAS - 1, yv)
+                seg = [[0, yc], [CANVAS - 1, yc]]
+                self.stroke(seg[::-1] if k % 2 else seg, "blur", pri=0, wobble=0, jitter=False)
+                yv += step
+                k += 1
+            if S["sweep"] >= 1:
+                k, xv = 0, 0.0
+                while xv <= CANVAS - 1 + step * .5:
+                    xc = min(CANVAS - 1, xv)
+                    seg = [[xc, 0], [xc, CANVAS - 1]]
+                    self.stroke(seg[::-1] if k % 2 else seg, "blur", pri=0, wobble=0, jitter=False)
+                    xv += step
+                    k += 1
         self.mistake()
-        # 5) spidol solid: bentuk benda, warna benda
+        self.marks.append((len(self.ops), 'sp'))
+        # 5) spidol (infill solid opacity 0%) 150%: isi bentuk tiap bagian benda seperti kuas + batas antarbagian
+        if S.get("parts_marker", 1) != 0:
+            fill(.75, 2.4, "pen", 4, .03, 0)
+        parts = parts_of(qb, 3)
+        min_am = max(8, S["part_a"] * tot)
         groups = {}
         for q, nr in conts:
             for s0 in range(0, len(q), 34):
@@ -610,73 +669,71 @@ class Planner:
                     continue
                 mid = ch[len(ch) // 2]
                 r, c = cell(mid)
-                groups.setdefault((label_at(qb, mid), int(band[r, c])), []).append(ch)
-        for (l, b), chs in sorted(groups.items()):
-            self.set("pen", 0, darker(adj(tuple(palb[l]), b), .82), Rm, 1.0, 0)
+                groups.setdefault((label_at(qb, mid), int(band[r, c]), round(.9 * bd(Wpx) * 2)), []).append(ch)
+        for l, cm, cts, w in parts:
+            if not S.get("parts_marker", 1) or cm.sum() < min_am:
+                continue
+            Rp = .9 * bd(w)
+            for q in cts:
+                for run in runs_of(q, 30):
+                    r, c = cell(run[len(run) // 2])
+                    groups.setdefault((l, int(band[r, c]), round(Rp * 2)), []).append(run)
+        for (l, b, d2), chs in sorted(groups.items()):
+            self.set("pen", 4, edge_col(adj(tuple(palb[l]), b), .85), d2 / 2, .03, 0)
             for ch in chs:
                 self.stroke(ch, "pen", pri=0, wobble=lv.wobble * (1 if S["marker"] == "partial" else .3), jitter=False)
-
-        def region_runs(K, l, min_d, maxlen):
-            """polyline batas bidang label l yang tidak berimpit dengan tepi objek."""
-            out = []
-            for q, nr in contours_canvas(K.labels == l, 2.5, 3.2):
-                keep = np.array([dist[cell(p)] > min_d for p in q])
-                run = []
-                for p, k in zip(q, keep):
-                    if k:
-                        run.append(p)
-                    else:
-                        if len(run) >= 4:
-                            out += [np.array(run[i:i + maxlen]) for i in range(0, len(run), maxlen) if len(run[i:i + maxlen]) > 2]
-                        run = []
-                if len(run) >= 4:
-                    out += [np.array(run[i:i + maxlen]) for i in range(0, len(run), maxlen) if len(run[i:i + maxlen]) > 2]
-            return out
-        if S["inner"]:
-            groups = {}
-            for l in range(len(palb)):
-                if qb.areas[l] < 30:
-                    continue
-                for run in region_runs(qb, l, 2.5, 12):
-                    if self.rng.random() > .75:
-                        continue
-                    r, c = cell(run[len(run) // 2])
-                    groups.setdefault((l, int(band[r, c])), []).append(run)
-            for (l, b), runs in sorted(groups.items()):
-                self.set("pen", 0, darker(adj(tuple(palb[l]), b), .78), Rm * .6, 1.0, 1)
-                for run in runs:
-                    self.stroke(run, "pen", pri=1, wobble=0, jitter=False)
-        # 6) pensil solid: detail, cahaya putih kiri-atas, bayangan gelap kanan-bawah
+        self.marks.append((len(self.ops), 'pe'))
+        # 6) pena (allfill solid) 100%: mempertegas bentuk bagian benda
+        if S.get("sharpen", 0):
+            fill(.5, 1.5, "pencil", 0, 1.0, 1)
+        self.marks.append((len(self.ops), 'de'))
+        # 7) pena (allfill solid) 100%: detail (mata, hidung, telinga, mulut, garis, bentuk kecil)
         if S["detail"] > 0:
-            groups = {}
-            for l in range(len(qd.palette)):
-                if qd.areas[l] < 20:
-                    continue
-                for run in region_runs(qd, l, 2.0, 9):
-                    if self.rng.random() > S["detail"] * .5:
-                        continue
-                    r, c = cell(run[len(run) // 2])
-                    uu = u[r, c]
-                    groups.setdefault((l, 1 if uu > .1 else 0, int(band[r, c])), []).append(run)
-            for (l, cls, b), runs in sorted(groups.items()):
-                col = darker(tuple(qd.palette[l]), .45) if cls else darker(adj(tuple(qd.palette[l]), b), .72)
-                self.set("pencil", 0, col, Rd, 1.0, 2)
+            groups, fills = {}, {}
+            small_max = S.get("fill_a", .012) * tot
+            for l, cm, cts, w in parts_of(qd, max(3, int(S.get("det_a", .004) * tot))):
+                Rq = .5 * bd(w)
+                for q in cts:
+                    for run in runs_of(q, 9, 2.0):
+                        if self.rng.random() > min(1, S["detail"] * .9):
+                            continue
+                        r, c = cell(run[len(run) // 2])
+                        groups.setdefault((l, 1 if u[r, c] > .1 else 0, int(band[r, c]), round(Rq * 2)), []).append(run)
+                if cm.sum() <= small_max and self.rng.random() < min(1, S["detail"]):
+                    ys, xs = np.nonzero(cm)
+                    hs = self.hatch(cm, max(Rq, 2.2), .5, 0, 0)
+                    key = (l, int(band[int(ys.mean()), int(xs.mean())]), round(Rq * 2))
+                    fills.setdefault(key, []).extend(self.to_canvas(pts_grid=h) for h in hs)
+            for (l, b, d2), hs in sorted(fills.items()):
+                self.set("pencil", 0, edge_col(adj(tuple(qd.palette[l]), b), .8), d2 / 2, 1.0, 2)
+                for h in hs:
+                    self.stroke(h, "pencil", pri=2, wobble=0, jitter=False)
+            for (l, cls, b, d2), runs in sorted(groups.items()):
+                col = edge_col(tuple(qd.palette[l]), .45) if cls else edge_col(adj(tuple(qd.palette[l]), b), .72)
+                self.set("pencil", 0, col, d2 / 2, 1.0, 2)
                 for run in runs:
                     self.stroke(run, "pencil", pri=2, taper=True, wobble=0, jitter=False)
+            self.marks.append((len(self.ops), 'gl'))
+            # 8) pena (outfill solid): cahaya putih berpendar kiri-atas, bayangan gelap kanan-bawah
             L = self.target_lab[..., 0]
-            ok = self.mask & (dist > 2) & (u < -.05)
-            if ok.any():
-                ys, xs = np.nonzero(ok & (L >= np.percentile(L[ok], 60)))
-                if len(xs):
-                    sel = self.rng.choice(len(xs), min(len(xs), int(4 + 16 * S["detail"])), replace=False)
-                    pts = [np.array([xs[i], ys[i]]) * F + F / 2 for i in sel]
-                    self.set("spray", 1, (255, 255, 255), max(6.0, Wpx * .025), .5, 2)
-                    for c in pts:
-                        self.stroke([c, c + [3, 2]], "spray", pri=2, slow=True, jitter=False)
-                    self.set("pencil", 0, (255, 255, 255), Rd * 1.3, .95, 2)
-                    for c in pts:
-                        self.stroke([c, c + [4, 2.5]], "pencil", pri=2, taper=True, jitter=False)
-        # 7) ember latar
+            okm = self.mask & (dist > 2)
+            for kind in ("glow", "dark"):
+                cond = okm & (u < -.05) & (L >= np.percentile(L[okm], 60)) if (kind == "glow" and okm.any()) else \
+                    (okm & (u > .25) & (L <= np.percentile(L[okm], 50)) if okm.any() else okm)
+                ys, xs = np.nonzero(cond)
+                if not len(xs):
+                    continue
+                n = int((4 + 22 * S["detail"]) if kind == "glow" else (3 + 16 * S["detail"]))
+                sel = self.rng.choice(len(xs), min(len(xs), n), replace=False)
+                self.set("pencil", 3, (255, 255, 255) if kind == "glow" else (30, 26, 34), Rglow, .03, 2)
+                for i in sel:
+                    c = np.array([xs[i], ys[i]]) * F + F / 2
+                    self.stroke([c, c + [.8, 13]], "pencil", pri=2, taper=True, jitter=False)
+        ends = [m[0] for m in self.marks[1:]] + [len(self.ops)]
+        for (st, nm), en in zip(self.marks, ends):
+            for o in self.ops[st:en]:
+                o['ph'] = nm
+        # 9) ember latar
         if lv.bucket_bg is not None:
             dom = tuple(palb[0])
             self.set("bucket", int(lv.bucket_bg), lighter(hsv_shift(dom, .42), .5), 2, .85, 0)
@@ -729,7 +786,7 @@ def make_plan(image, level="jenius", budget_s: Optional[float] = None, seed: int
     from .analyse import prepare
     lv = get_level(level)
     a = prepare(image)
-    natural = lv.natural_s if budget_s is None else min(lv.natural_s, budget_s)
+    natural = lv.natural_s if budget_s is None else budget_s
     best = None
     for coarse in (1.0, 1.35, 1.8):
         pl = Planner(lv, a, seed, coarse)
@@ -740,6 +797,15 @@ def make_plan(image, level="jenius", budget_s: Optional[float] = None, seed: int
             break
     pl, ops = best
     ops = fit_budget(ops, natural * 1.6, np.random.default_rng(seed + 7))
+    SH = dict(sh=3, br=28, bl=5, sp=28, pe=28, de=5, gl=3)
+    sums = {}
+    for o in ops:
+        if o.get("ph"):
+            sums[o["ph"]] = sums.get(o["ph"], 0.0) + (op_cost(o) if o["op"] == "stroke" else 0.0)
+    wp, sp = sum(sums.values()), sum(SH[k] for k in sums)
+    for o in ops:
+        if o.get("ph") and sums.get(o["ph"], 0) > 0 and sp:
+            o["sc"] = SH[o["ph"]] / sp * wp / sums[o["ph"]]
     plan = Plan(ops, lv.name, natural, total_cost(ops), dict(seed=seed, bbox=[int(v) for v in a.bbox]))
     plan.meta["analysis"] = a
     plan.meta["planner"] = pl
@@ -751,6 +817,8 @@ def refine_ops(plan: Plan, canvas_rgb: np.ndarray, canvas_alpha: np.ndarray, see
     dan hapus cat yang keluar dari siluet."""
     base: Planner = plan.meta["planner"]
     lv = base.lv
+    if lv.stg and getattr(base, "target_adj", None) is not None:
+        return _refine_staged(base, canvas_rgb, canvas_alpha, seed)
     pl = Planner(lv, base.a, seed, 1.0)
     pl.qb, pl.qd = base.qb, base.qd
     pl.lv = Level(**{**lv.__dict__, "jitter": 0, "wobble": 0.3, "gap": 0, "color_error": 0})
@@ -775,5 +843,43 @@ def refine_ops(plan: Plan, canvas_rgb: np.ndarray, canvas_alpha: np.ndarray, see
     strokes = [i for i, o in enumerate(pl.ops) if o["op"] == "stroke"]
     if len(strokes) > 160:
         drop = set(pl.rng.choice(strokes, len(strokes) - 160, replace=False).tolist())
+        pl.ops = [o for i, o in enumerate(pl.ops) if i not in drop]
+    return pl.ops
+
+
+def _refine_staged(base: "Planner", canvas_rgb, canvas_alpha, seed):
+    """Koreksi presisi: cat ulang sel yang warnanya masih jauh dari acuan (acuan + gradasi), pakai kuas solid kecil."""
+    lv = base.lv
+    pl = Planner(lv, base.a, seed, 1.0)
+    pl.lv = Level(**{**lv.__dict__, "jitter": 0, "wobble": 0.2, "gap": 0, "color_error": 0})
+    pl.sx, pl.rot, pl.tx, pl.ty = 1, 0, 0, 0
+    cur = cv2.resize(canvas_rgb, (G, G), interpolation=cv2.INTER_AREA)
+    al = cv2.resize(canvas_alpha.astype(np.float32), (G, G), interpolation=cv2.INTER_AREA) / 255.0
+    cur = cur.astype(np.float32) * al[..., None] + 217 * (1 - al[..., None])
+    de = delta_e(rgb2lab(np.clip(cur, 0, 255).astype(np.uint8)), rgb2lab(np.clip(base.target_adj, 0, 255).astype(np.uint8)))
+    inner = ndi.binary_erosion(base.mask, iterations=3)
+    cand = inner & (de > (14 if lv.name == "hebat" else 10))
+    cand = ndi.binary_opening(cand, iterations=1)
+    if cand.sum() < 12:
+        return []
+    ys, xs = np.nonzero(cand)
+    cols = base.target_adj[ys, xs].astype(np.float32)
+    k = int(min(12, max(2, len(xs) // 40)))
+    _, lab, cen = cv2.kmeans(cols, k, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 10, 1.0), 2, cv2.KMEANS_PP_CENTERS)
+    R = 5.0
+    for j in range(k):
+        m = np.zeros((G, G), bool)
+        m[ys[lab[:, 0] == j], xs[lab[:, 0] == j]] = True
+        m = ndi.binary_dilation(m, iterations=1) & inner
+        strokes = pl.hatch(m, R, 1.3, 20 + 40 * j, 0)
+        if not strokes:
+            continue
+        pl.set("brush", 0, clip_rgb(cen[j]), R, 1.0, 0)
+        for s_ in strokes:
+            sc = pl.to_canvas(pts_grid=s_)
+            pl.stroke(resample(sc, 12) if path_len(sc) > 12 else sc, "brush", pri=0, wobble=0, jitter=False)
+    strokes = [i for i, o in enumerate(pl.ops) if o["op"] == "stroke"]
+    if len(strokes) > 260:
+        drop = set(pl.rng.choice(strokes, len(strokes) - 260, replace=False).tolist())
         pl.ops = [o for i, o in enumerate(pl.ops) if i not in drop]
     return pl.ops

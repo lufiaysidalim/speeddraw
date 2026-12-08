@@ -246,7 +246,7 @@ class SpeedDraw:
         """Jalankan ops; goresan disebar sehingga seluruhnya selesai dalam 'seconds' detik waktu nyata
         (tempo disesuaikan terus-menerus terhadap jam dinding)."""
         from .planner import op_cost
-        costs = [op_cost(o) if o["op"] == "stroke" else 0.0 for o in ops]
+        costs = [op_cost(o) * o.get("sc", 1.0) if o["op"] == "stroke" else 0.0 for o in ops]
         suffix = np.concatenate([np.cumsum(costs[::-1])[::-1], [0.0]])
         n_ui_after = np.concatenate([np.cumsum([1 if o["op"] in ("set", "fill", "bg") else 0 for o in ops][::-1])[::-1], [0]])
         t_start = time.time()

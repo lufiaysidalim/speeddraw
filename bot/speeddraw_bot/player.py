@@ -18,13 +18,13 @@ def draw_turn(game: SpeedDraw, level: str, turn: Dict, image_path: Optional[str]
     if img is None:
         raise RuntimeError("Tidak ada gambar acuan untuk %r. Beri --image atau aktifkan pencarian web." % word)
     limit = turn.get("limit", 0)
-    budget = fraction * limit * .85 if limit else lv.natural_s
+    budget = limit * (.78 if lv.refine_passes else .93) if limit else lv.natural_s
     seed = seed if seed is not None else int(time.time()) % 100000
     plan = make_plan(img, lv.name, budget_s=budget, seed=seed)
     log("[%s] %s: %d goresan, tool=%s, %d warna, rencana %.1f dtk (anggaran %.1f dtk)" %
         (lv.title, word, plan.stroke_count(), "/".join(plan.tools_used()), plan.colors_used(), plan.natural_s, budget))
     t0 = time.time()
-    game.run_ops(plan.ops, seconds=min(plan.natural_s, budget))
+    game.run_ops(plan.ops, seconds=budget)
     used = time.time() - t0
     if refine and lv.refine_passes:
         for k in range(lv.refine_passes):
