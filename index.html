@@ -1881,7 +1881,21 @@ function planAI(t,a,cf){
    ops.push({k:'set',tool:'brush',tip:0,col:[bc[0],bc[1],bc[2]],op:1,R:Rbs,pri:0});
    /* kuas cat air tembus ~40%: sapuan diulang beberapa lapis (tiap lapis digeser) supaya seluruh kanvas tertutup rata */
    var stp=Math.max(2,Rbs*.6/f),rb=0,pass,by;
-   for(pass=0;pass<9;pass++)for(by=-stp*pass/9;by<=Gs-1+stp*.5;by+=stp,rb++){var yb=Math.max(0,Math.min(Gs-1,by)),sgb=[[0,yb],[Gs-1,yb]];if(rb%2)sgb.reverse();var ob=mkStroke(sgb,0,0);if(ob)ops.push(ob)}}
+   for(pass=0;pass<9;pass++)for(by=-stp*pass/9;by<=Gs-1+stp*.5;by+=stp,rb++){var yb=Math.max(0,Math.min(Gs-1,by)),sgb=[[0,yb],[Gs-1,yb]];if(rb%2)sgb.reverse();var ob=mkStroke(sgb,0,0);if(ob)ops.push(ob)}
+   /* setelah itu: spidol opacity 10%, satu warna = warna objek dominan, ukuran besar, 2 sapuan rata hanya pada area objek dominan */
+   (function(){var cnt={},lb2,q2,best=-1,bn=0;
+    for(q2=0;q2<NG;q2++)if(a.m[q2]){lb2=k1.lab[q2];if(lb2===bgLab||lb2>=P1.length)continue;cnt[lb2]=(cnt[lb2]||0)+1}
+    Object.keys(cnt).forEach(function(k){if(cnt[k]>bn){bn=cnt[k];best=+k}});
+    if(best<0)return;
+    var Rmk=40,rc=Rmk/f,stm=Math.max(2,rc*.6),ins=rc*.4;
+    ops.push({k:'ph',n:'mk'});
+    ops.push({k:'set',tool:'pen',tip:1,col:[P1[best][0],P1[best][1],P1[best][2]],op:.1,R:Rmk,pri:0});
+    var pass2,rr=0,ym;
+    for(pass2=0;pass2<2;pass2++)for(ym=stm*(.5*pass2);ym<=Gs-1;ym+=stm,rr++){var iy2=Math.min(Gs-1,Math.round(ym)),run0=-1,ix2,runs=[];
+     for(ix2=0;ix2<=Gs;ix2++){var inn=ix2<Gs&&a.m[iy2*Gs+ix2]&&k1.lab[iy2*Gs+ix2]===best;
+      if(inn&&run0<0)run0=ix2;if(!inn&&run0>=0){if(ix2-1-run0>=ins*2)runs.push([run0+ins,iy2],[ix2-1-ins,iy2]);run0=-1}}
+     for(var ri=0;ri<runs.length;ri+=2){var sg=[runs[ri],runs[ri+1]];if((rr+pass2)%2)sg.reverse();var om=mkStroke(sg,0,0);if(om)ops.push(om)}}
+   })()}
   ops.push({k:'ph',n:'sh'});var soft=S.shadow==='soft';
   ops.push({k:'set',tool:'crayon',tip:soft?4:0,col:[46,46,52],op:soft?.03:.6,R:shR,pri:0});
   shRows.forEach(function(r){var o=mkStroke(r,lv.wob*.4,0);if(o)ops.push(o)});
@@ -2149,8 +2163,11 @@ function planAI(t,a,cf){
   (function(){var n=cont.length;if(n<20)return;var iu=0,id=0,vu=1e9,vd=-1e9,j;
    for(j=0;j<n;j++){var v=cont[j][0]+cont[j][1];if(v<vu){vu=v;iu=j}if(v>vd){vd=v;id=j}}
    var Rrim=Math.max(5,.6*bd(Wpx*.6)),off=Rrim*.3/f,half=Math.max(5,Math.round(n*.05));
-   function arc(c0){var pts=[];for(var q=-half;q<=half;q++){var i=(c0+q+n*2)%n,p=cont[i],m=nrm[i];pts.push([p[0]-m[0]*off,p[1]-m[1]*off])}return pts}
-   var au=arc(iu),ad=arc(id),cd=ad[half],lb=labAt(cd[0],cd[1],k1),cc=lb>=0&&lb<P1.length?adj(P1[lb],band(uAt(cd[0],cd[1]))):[60,60,60];
+   /* busur diperpanjang sepanjang tepi yang menghadap cahaya (kiri-atas) / membelakangi (kanan-bawah), jadi bentuk gradasi mengikuti lekuk benda */
+   function ext(c0,sg,lim){var e=half,mx=Math.round(n*.3);while(e<mx){var m=nrm[(c0+sg*e+n*2)%n];if(((m[0]+m[1])/Math.SQRT2)*lim<.15)break;e++}return e}
+   function arc(c0,lim){var hl=ext(c0,-1,lim),hr=ext(c0,1,lim),pts=[];for(var q=-hl;q<=hr;q++){var i=(c0+q+n*2)%n,p=cont[i],m=nrm[i];pts.push([p[0]-m[0]*off,p[1]-m[1]*off])}return {pts:pts,hl:hl}}
+   var Au=arc(iu,-1),Ad=arc(id,1),au=Au.pts,ad=Ad.pts;
+   var cd=ad[Ad.hl],lb=labAt(cd[0],cd[1],k1),cc=lb>=0&&lb<P1.length?adj(P1[lb],band(uAt(cd[0],cd[1]))):[60,60,60];
    /* putih: spidol endfill solid (opacity 0% -> solid); gelap: spidol beginfill solid (solid -> opacity 0%); lalu keduanya disapu sponge blur allfill opacity 70% */
    ops.push({k:'set',tool:'pen',tip:7,col:[255,255,255],op:0,R:Rrim*2.2,pri:0});var o1=mkStroke(au,0,0,1);if(o1){o1.flen=o1.len;ops.push(o1)}
    ops.push({k:'set',tool:'pen',tip:6,col:dkv(cc,.55,40),op:0,R:Rrim*2.2,pri:0});var o2=mkStroke(ad,0,0,1);if(o2){o2.flen=o2.len;ops.push(o2)}
@@ -2276,13 +2293,13 @@ function aiBuild(t){
  /* beri tiap fase waktu tetap: bayangan, kuas, blur, spidol, pena tegas, detail 15% masing-masing; cahaya 10% */
  var cph=null,ph=[];ops.forEach(function(o){if(o.k==='ph'){cph=o.n;return}o.ph=cph;ph.push(o)});ops=ph;
  /* tiap level berhenti di langkah tertentu: Cupu hanya kuas; Biasa sampai spidol; Hebat sampai pena; Jenius sampai sempurna */
- var LVPH={1:{bs:1,br:1},2:{bs:1,sh:1,br:1,bl:1,sp:1},3:{bs:1,sh:1,br:1,bl:1,sp:1,tx:1,op:1,ep:1}}[t.lv];
+ var LVPH={1:{bs:1,mk:1,br:1},2:{bs:1,mk:1,sh:1,br:1,bl:1,sp:1},3:{bs:1,mk:1,sh:1,br:1,bl:1,sp:1,tx:1,op:1,ep:1}}[t.lv];
  if(LVPH)ops=ops.filter(function(o){return !o.ph||LVPH[o.ph]});
  if(t.ana&&t.ana.fullFr)ops=ops.filter(function(o){return o.ph!=='sh'});
  if(t.lv===4)ops.forEach(function(o){if(o.k==='set'&&o.ph&&o.ph!=='de'&&o.tool==='pencil'){o.tool='pen';o.R=Math.max(.8,o.R/2)}});
  if(t.lv===3)ops.forEach(function(o){if(o.k==='set'&&(o.ph==='tx'||o.ph==='op'||o.ph==='ep')){o.tool='pen';o.R=Math.max(.8,o.R/2);o.op=o.ph==='ep'?.8:.4}});
  if(t.lv===4)ops.forEach(function(o){if(o.k==='set'&&o.ph==='de')o.op=.15});
- var SH={bs:5,sh:3.5,br:16,bl:4,bb:3,sp:16,pe:16,rd:4,de:8,gl:5,fb:3,cv:4,ao:3,tx:3,pl:7,ed:5,rf:2,hl:2,ol:7.2,op:7.2,ep:6,rim:4,sf:3},sum={},Wp=0,Sp=0;
+ var SH={bs:5,mk:3,sh:3.5,br:16,bl:4,bb:3,sp:16,pe:16,rd:4,de:8,gl:5,fb:3,cv:4,ao:3,tx:3,pl:7,ed:5,rf:2,hl:2,ol:7.2,op:7.2,ep:6,rim:4,sf:3},sum={},Wp=0,Sp=0;
  ops.forEach(function(o){if(o.ph){var w=opW(o);sum[o.ph]=(sum[o.ph]||0)+w;Wp+=w}});
  Object.keys(sum).forEach(function(k){Sp+=SH[k]});
  ops.forEach(function(o){if(o.ph&&Sp)o.sc=SH[o.ph]/Sp*Wp/sum[o.ph]});
