@@ -1581,7 +1581,9 @@ function analyse(src,src2){
  var bx0=S0,by0=S0,bx1=-1,by1=-1;
  for(yy=0;yy<S0;yy++)for(xx=0;xx<S0;xx++)if(mask[yy*S0+xx]){if(xx<bx0)bx0=xx;if(xx>bx1)bx1=xx;if(yy<by0)by0=yy;if(yy>by1)by1=yy}
  if(bx1<0){bx0=by0=0;bx1=by1=S0-1}
- var scl=G*.84/Math.max(bx1-bx0+1,by1-by0+1),cx=(bx0+bx1+1)/2,cy=(by0+by1+1)/2;
+ /* pakai skala & posisi asli sumber: foto/bingkai penuh mengisi seluruh kanvas, benda besar tetap besar (benda sangat kecil diperbesar sampai 50%) */
+ var bext=Math.max(bx1-bx0+1,by1-by0+1),scl=G/S0,cx=S0/2,cy=S0/2;
+ if(bext<S0*.5){scl=G*.5/bext;cx=(bx0+bx1+1)/2;cy=(by0+by1+1)/2}
  var a={G:G,m:new Uint8Array(G*G),col:new Uint8Array(G*G*3),full:!!(!hasA&&src.full),bgc:bgc0};
  for(var gy=0;gy<G;gy++)for(var gx=0;gx<G;gx++){
   var sx=Math.floor(cx+(gx+.5-G/2)/scl),sy=Math.floor(cy+(gy+.5-G/2)/scl);
@@ -2150,9 +2152,9 @@ function planAI(t,a,cf){
    function arc(c0){var pts=[];for(var q=-half;q<=half;q++){var i=(c0+q+n*2)%n,p=cont[i],m=nrm[i];pts.push([p[0]-m[0]*off,p[1]-m[1]*off])}return pts}
    var au=arc(iu),ad=arc(id),cd=ad[half],lb=labAt(cd[0],cd[1],k1),cc=lb>=0&&lb<P1.length?adj(P1[lb],band(uAt(cd[0],cd[1]))):[60,60,60];
    /* putih: spidol endfill solid (opacity 0% -> solid); gelap: spidol beginfill solid (solid -> opacity 0%); lalu keduanya disapu sponge blur allfill opacity 70% */
-   ops.push({k:'set',tool:'pen',tip:7,col:[255,255,255],op:0,R:Rrim,pri:0});var o1=mkStroke(au,0,0,1);if(o1){o1.flen=o1.len;ops.push(o1)}
-   ops.push({k:'set',tool:'pen',tip:6,col:dkv(cc,.55,40),op:0,R:Rrim,pri:0});var o2=mkStroke(ad,0,0,1);if(o2){o2.flen=o2.len;ops.push(o2)}
-   ops.push({k:'set',tool:'blur',tip:1,col:[128,128,128],op:.7,R:Rrim,pri:0});
+   ops.push({k:'set',tool:'pen',tip:7,col:[255,255,255],op:0,R:Rrim*2.2,pri:0});var o1=mkStroke(au,0,0,1);if(o1){o1.flen=o1.len;ops.push(o1)}
+   ops.push({k:'set',tool:'pen',tip:6,col:dkv(cc,.55,40),op:0,R:Rrim*2.2,pri:0});var o2=mkStroke(ad,0,0,1);if(o2){o2.flen=o2.len;ops.push(o2)}
+   ops.push({k:'set',tool:'blur',tip:1,col:[128,128,128],op:.7,R:Rrim*2.2,pri:0});
    var o3=mkStroke(au,0,0);if(o3)ops.push(o3);var o4=mkStroke(ad,0,0);if(o4)ops.push(o4)})();
   /* 15) penutup Jenius: sponge (blur) allfill opacity 10%, ukuran sangat besar, menyapu rata objek + sekelilingnya */
   if(lvIdx===4){ops.push({k:'ph',n:'sf'});
@@ -2330,7 +2332,7 @@ function aiLoop(){
  requestAnimationFrame(aiLoop);
 }
 function aiSkip(){
- var R=AIR;if(!R||R.skipping)return;R.skipping=true;STEPK=.5;$('submit').textContent='Menyelesaikan…';
+ var R=AIR;if(!R||R.skipping)return;R.skipping=true;STEPK=.5;$('submit').textContent='TUNGGU';
  /* selesaikan sisa gambar per potongan ~10 ms per frame supaya layar tidak membeku */
  (function step(){
   if(AIR!==R||!playing)return;
