@@ -1551,6 +1551,7 @@ function analyse(src,src2){
  for(yy=y0;yy<y1;yy++)for(xx=x0;xx<x1;xx++){inR++;if(d[(yy*S0+xx)*4+3]<128)tr++}
  var hasA=tr>inR*.04,mask=new Uint8Array(N);
  if(hasA){for(i=0;i<N;i++)mask[i]=d[i*4+3]>=110?1:0}
+ else if(src.full){mask.fill(0);for(yy=y0;yy<y1;yy++)for(xx=x0;xx<x1;xx++)mask[yy*S0+xx]=1}
  else{
   for(i=0;i<N;i++){var al=d[i*4+3]/255;if(al<1){d[i*4]=d[i*4]*al+255*(1-al);d[i*4+1]=d[i*4+1]*al+255*(1-al);d[i*4+2]=d[i*4+2]*al+255*(1-al);d[i*4+3]=255}}
   var bs=[[],[],[]];
@@ -1579,7 +1580,7 @@ function analyse(src,src2){
  for(yy=0;yy<S0;yy++)for(xx=0;xx<S0;xx++)if(mask[yy*S0+xx]){if(xx<bx0)bx0=xx;if(xx>bx1)bx1=xx;if(yy<by0)by0=yy;if(yy>by1)by1=yy}
  if(bx1<0){bx0=by0=0;bx1=by1=S0-1}
  var scl=G*.84/Math.max(bx1-bx0+1,by1-by0+1),cx=(bx0+bx1+1)/2,cy=(by0+by1+1)/2;
- var a={G:G,m:new Uint8Array(G*G),col:new Uint8Array(G*G*3)};
+ var a={G:G,m:new Uint8Array(G*G),col:new Uint8Array(G*G*3),full:!!(!hasA&&src.full)};
  for(var gy=0;gy<G;gy++)for(var gx=0;gx<G;gx++){
   var sx=Math.floor(cx+(gx+.5-G/2)/scl),sy=Math.floor(cy+(gy+.5-G/2)/scl);
   if(sx<0||sy<0||sx>=S0||sy>=S0||!mask[sy*S0+sx])continue;
@@ -1835,7 +1836,7 @@ function planAI(t,a,cf){
    var res=[];out.forEach(function(r){for(var i=0;i<r.length-1;i+=maxLen-1){var seg=r.slice(i,i+maxLen);if(seg.length>2)res.push(seg)}});
    return res}
   /* latar (mis. kotak ikon): warna tepi dominan yang menutupi >40% siluet; spidol & pena hanya untuk objek utama */
-  var bgLab=-1;(function(){if(tot/(wG*hG)<.93)return;
+  var bgLab=-1;(function(){if(a.full||tot/(wG*hG)<.93)return;
    var cps=[[bb.x0+.1*wG,bb.y0+.1*hG],[bb.x1-.1*wG,bb.y0+.1*hG],[bb.x0+.1*wG,bb.y1-.1*hG],[bb.x1-.1*wG,bb.y1-.1*hG]];
    for(var ci2=0;ci2<4;ci2++){if(!a.m[cl(cps[ci2][1])*Gs+cl(cps[ci2][0])])return}
    /* bentuk acuan = kotak penuh (ikon dengan tile latar): label tepi dominan yang menutupi >40% siluet dianggap latar */
@@ -2265,6 +2266,7 @@ function aiBuild(t){
  /* tiap level berhenti di langkah tertentu: Cupu hanya kuas; Biasa sampai spidol; Hebat sampai pena; Jenius sampai sempurna */
  var LVPH={1:{br:1},2:{sh:1,br:1,bl:1,sp:1},3:{sh:1,br:1,bl:1,sp:1,tx:1,op:1,ep:1}}[t.lv];
  if(LVPH)ops=ops.filter(function(o){return !o.ph||LVPH[o.ph]});
+ if(t.ana&&t.ana.full){var FSK={sh:1,rim:1,sf:1,gl:1,hl:1};ops=ops.filter(function(o){return !o.ph||!FSK[o.ph]})}
  if(t.lv===4)ops.forEach(function(o){if(o.k==='set'&&o.ph&&o.ph!=='de'&&o.tool==='pencil'){o.tool='pen';o.R=Math.max(.8,o.R/2)}});
  if(t.lv===3)ops.forEach(function(o){if(o.k==='set'&&(o.ph==='tx'||o.ph==='op'||o.ph==='ep')){o.tool='pen';o.R=Math.max(.8,o.R/2);o.op=o.ph==='ep'?.8:.4}});
  if(t.lv===4)ops.forEach(function(o){if(o.k==='set'&&o.ph==='de')o.op=.15});
@@ -2413,6 +2415,9 @@ $('upFile').addEventListener('change',function(e){
  im.onload=function(){try{
    var c=document.createElement('canvas');c.width=c.height=288;var x=c.getContext('2d'),iw=im.naturalWidth,ih=im.naturalHeight,sc=Math.min(288/iw,288/ih);
    x.drawImage(im,(288-iw*sc)/2,(288-ih*sc)/2,iw*sc,ih*sc);
+   var pd=x.getImageData(0,0,288,288).data,tp=0,ox0=Math.ceil((288-iw*sc)/2),ox1=Math.floor((288+iw*sc)/2),oy0=Math.ceil((288-ih*sc)/2),oy1=Math.floor((288+ih*sc)/2),cnt0=0;
+   for(var py=oy0;py<oy1;py++)for(var px=ox0;px<ox1;px++){cnt0++;if(pd[(py*288+px)*4+3]<200)tp++}
+   c.full=tp<cnt0*.04;
    var nm=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim().slice(0,24)||'Gambar';
    cfg.up={name:nm,bmp:c,url:c.toDataURL('image/png'),kb:Math.round(f.size/1024)};upShow()}catch(er){upMsg('Gambar tidak bisa dibaca.',true)}
    URL.revokeObjectURL(url)};
