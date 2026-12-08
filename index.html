@@ -1549,14 +1549,16 @@ function analyse(src,src2){
  x.drawImage(src,ox,oy,w,h);
  var d=x.getImageData(0,0,S0,S0).data,N=S0*S0,i,tr=0,inR=0,x0=Math.ceil(ox),x1=Math.floor(ox+w),y0=Math.ceil(oy),y1=Math.floor(oy+h),xx,yy;
  for(yy=y0;yy<y1;yy++)for(xx=x0;xx<x1;xx++){inR++;if(d[(yy*S0+xx)*4+3]<128)tr++}
- var hasA=tr>inR*.04,mask=new Uint8Array(N);
+ var hasA=tr>inR*.04,mask=new Uint8Array(N),bgc0=null;
  if(hasA){for(i=0;i<N;i++)mask[i]=d[i*4+3]>=110?1:0}
- else if(src.full){mask.fill(0);for(yy=y0;yy<y1;yy++)for(xx=x0;xx<x1;xx++)mask[yy*S0+xx]=1}
  else{
   for(i=0;i<N;i++){var al=d[i*4+3]/255;if(al<1){d[i*4]=d[i*4]*al+255*(1-al);d[i*4+1]=d[i*4+1]*al+255*(1-al);d[i*4+2]=d[i*4+2]*al+255*(1-al);d[i*4+3]=255}}
   var bs=[[],[],[]];
   for(i=0;i<S0;i++){[[i,0],[i,S0-1],[0,i],[S0-1,i]].forEach(function(p){var k=(p[1]*S0+p[0])*4;bs[0].push(d[k]);bs[1].push(d[k+1]);bs[2].push(d[k+2])})}
-  var bgc=bs.map(function(a){a.sort(function(p,q){return p-q});return a[a.length>>1]});
+  var bgc=bs.map(function(a){a.sort(function(p,q){return p-q});return a[a.length>>1]});bgc0=bgc.slice();
+  /* warna dasar dominan untuk sapuan awal: kebanyakan warna langit di bagian atas gambar */
+  (function(){var tb=[[],[],[]],yy2,xx2,ye=Math.max(y0+2,Math.floor(y0+(y1-y0)*.14));for(yy2=y0;yy2<ye;yy2++)for(xx2=x0;xx2<x1;xx2++){var k=(yy2*S0+xx2)*4;tb[0].push(d[k]);tb[1].push(d[k+1]);tb[2].push(d[k+2])}
+   if(tb[0].length)bgc0=tb.map(function(q){q.sort(function(u,v){return u-v});return q[q.length>>1]})})();
   var vis=new Uint8Array(N),st=[];
   var near=function(k){return Math.abs(d[k*4]-bgc[0])+Math.abs(d[k*4+1]-bgc[1])+Math.abs(d[k*4+2]-bgc[2])<=70};
   for(i=0;i<S0;i++){[i,(S0-1)*S0+i,i*S0,i*S0+S0-1].forEach(function(k){if(!vis[k]&&near(k)){vis[k]=1;st.push(k)}})}
@@ -1580,7 +1582,7 @@ function analyse(src,src2){
  for(yy=0;yy<S0;yy++)for(xx=0;xx<S0;xx++)if(mask[yy*S0+xx]){if(xx<bx0)bx0=xx;if(xx>bx1)bx1=xx;if(yy<by0)by0=yy;if(yy>by1)by1=yy}
  if(bx1<0){bx0=by0=0;bx1=by1=S0-1}
  var scl=G*.84/Math.max(bx1-bx0+1,by1-by0+1),cx=(bx0+bx1+1)/2,cy=(by0+by1+1)/2;
- var a={G:G,m:new Uint8Array(G*G),col:new Uint8Array(G*G*3),full:!!(!hasA&&src.full)};
+ var a={G:G,m:new Uint8Array(G*G),col:new Uint8Array(G*G*3),full:!!(!hasA&&src.full),bgc:bgc0};
  for(var gy=0;gy<G;gy++)for(var gx=0;gx<G;gx++){
   var sx=Math.floor(cx+(gx+.5-G/2)/scl),sy=Math.floor(cy+(gy+.5-G/2)/scl);
   if(sx<0||sy<0||sx>=S0||sy>=S0||!mask[sy*S0+sx])continue;
@@ -1836,7 +1838,7 @@ function planAI(t,a,cf){
    var res=[];out.forEach(function(r){for(var i=0;i<r.length-1;i+=maxLen-1){var seg=r.slice(i,i+maxLen);if(seg.length>2)res.push(seg)}});
    return res}
   /* latar (mis. kotak ikon): warna tepi dominan yang menutupi >40% siluet; spidol & pena hanya untuk objek utama */
-  var bgLab=-1;(function(){if(a.full||tot/(wG*hG)<.93)return;
+  var bgLab=-1;(function(){if(tot/(wG*hG)<.93)return;
    var cps=[[bb.x0+.1*wG,bb.y0+.1*hG],[bb.x1-.1*wG,bb.y0+.1*hG],[bb.x0+.1*wG,bb.y1-.1*hG],[bb.x1-.1*wG,bb.y1-.1*hG]];
    for(var ci2=0;ci2<4;ci2++){if(!a.m[cl(cps[ci2][1])*Gs+cl(cps[ci2][0])])return}
    /* bentuk acuan = kotak penuh (ikon dengan tile latar): label tepi dominan yang menutupi >40% siluet dianggap latar */
@@ -1870,6 +1872,14 @@ function planAI(t,a,cf){
   for(var j=0;j<rowsN;j++){var t=rowsN>1?(j/(rowsN-1))*2-1:0,hw=shHalf*(1-Math.pow(Math.abs(t),1.7)),yj=shCy+t*shR*.5/f*(rowsN-1)/2;
    if(hw<1)continue;
    shRows.push([[Math.max(1,shCx-hw),yj],[Math.min(Gs-2,shCx+hw),yj+rnd(-.2,.2)]])}
+  /* bingkai penuh (foto/pemandangan, atau ikon dengan latar penuh): langkah awal = menyapu seluruh kanvas dengan kuas warna dasar dominan (biasanya warna langit); pengganti bayangan crayon */
+  var fullFr=!!(a.full||bgLab>=0);a.fullFr=fullFr;
+  if(fullFr){ops.push({k:'ph',n:'bs'});
+   var bc=(a.full&&a.bgc)?a.bgc:(bgLab>=0?P1[bgLab]:(a.bgc||[128,128,128])),Rbs=50;
+   ops.push({k:'set',tool:'brush',tip:0,col:[bc[0],bc[1],bc[2]],op:1,R:Rbs,pri:0});
+   /* kuas cat air tembus ~40%: sapuan diulang beberapa lapis (tiap lapis digeser) supaya seluruh kanvas tertutup rata */
+   var stp=Math.max(2,Rbs*.6/f),rb=0,pass,by;
+   for(pass=0;pass<9;pass++)for(by=-stp*pass/9;by<=Gs-1+stp*.5;by+=stp,rb++){var yb=Math.max(0,Math.min(Gs-1,by)),sgb=[[0,yb],[Gs-1,yb]];if(rb%2)sgb.reverse();var ob=mkStroke(sgb,0,0);if(ob)ops.push(ob)}}
   ops.push({k:'ph',n:'sh'});var soft=S.shadow==='soft';
   ops.push({k:'set',tool:'crayon',tip:soft?4:0,col:[46,46,52],op:soft?.03:.6,R:shR,pri:0});
   shRows.forEach(function(r){var o=mkStroke(r,lv.wob*.4,0);if(o)ops.push(o)});
@@ -2264,13 +2274,13 @@ function aiBuild(t){
  /* beri tiap fase waktu tetap: bayangan, kuas, blur, spidol, pena tegas, detail 15% masing-masing; cahaya 10% */
  var cph=null,ph=[];ops.forEach(function(o){if(o.k==='ph'){cph=o.n;return}o.ph=cph;ph.push(o)});ops=ph;
  /* tiap level berhenti di langkah tertentu: Cupu hanya kuas; Biasa sampai spidol; Hebat sampai pena; Jenius sampai sempurna */
- var LVPH={1:{br:1},2:{sh:1,br:1,bl:1,sp:1},3:{sh:1,br:1,bl:1,sp:1,tx:1,op:1,ep:1}}[t.lv];
+ var LVPH={1:{bs:1,br:1},2:{bs:1,sh:1,br:1,bl:1,sp:1},3:{bs:1,sh:1,br:1,bl:1,sp:1,tx:1,op:1,ep:1}}[t.lv];
  if(LVPH)ops=ops.filter(function(o){return !o.ph||LVPH[o.ph]});
- if(t.ana&&t.ana.full){var FSK={sh:1,rim:1,sf:1,gl:1,hl:1};ops=ops.filter(function(o){return !o.ph||!FSK[o.ph]})}
+ if(t.ana&&t.ana.fullFr)ops=ops.filter(function(o){return o.ph!=='sh'});
  if(t.lv===4)ops.forEach(function(o){if(o.k==='set'&&o.ph&&o.ph!=='de'&&o.tool==='pencil'){o.tool='pen';o.R=Math.max(.8,o.R/2)}});
  if(t.lv===3)ops.forEach(function(o){if(o.k==='set'&&(o.ph==='tx'||o.ph==='op'||o.ph==='ep')){o.tool='pen';o.R=Math.max(.8,o.R/2);o.op=o.ph==='ep'?.8:.4}});
  if(t.lv===4)ops.forEach(function(o){if(o.k==='set'&&o.ph==='de')o.op=.15});
- var SH={sh:3.5,br:16,bl:4,bb:3,sp:16,pe:16,rd:4,de:8,gl:5,fb:3,cv:4,ao:3,tx:3,pl:7,ed:5,rf:2,hl:2,ol:7.2,op:7.2,ep:6,rim:4,sf:3},sum={},Wp=0,Sp=0;
+ var SH={bs:5,sh:3.5,br:16,bl:4,bb:3,sp:16,pe:16,rd:4,de:8,gl:5,fb:3,cv:4,ao:3,tx:3,pl:7,ed:5,rf:2,hl:2,ol:7.2,op:7.2,ep:6,rim:4,sf:3},sum={},Wp=0,Sp=0;
  ops.forEach(function(o){if(o.ph){var w=opW(o);sum[o.ph]=(sum[o.ph]||0)+w;Wp+=w}});
  Object.keys(sum).forEach(function(k){Sp+=SH[k]});
  ops.forEach(function(o){if(o.ph&&Sp)o.sc=SH[o.ph]/Sp*Wp/sum[o.ph]});
