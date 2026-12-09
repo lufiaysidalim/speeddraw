@@ -1908,8 +1908,8 @@ function planAI(t,a,cf){
    var bc=(a.full&&a.bgc)?a.bgc:(bgLab>=0?P1[bgLab]:(fbLab>=0?P1[fbLab]:(a.bgc||[128,128,128]))),Rbs=50;
    ops.push({k:'set',tool:'brush',tip:0,col:[bc[0],bc[1],bc[2]],op:1,R:Rbs,pri:0});
    /* kuas cat air tembus ~40%: sapuan diulang beberapa lapis (tiap lapis digeser) supaya seluruh kanvas tertutup rata */
-   var stp=Math.max(2,Rbs*.6/f),rb=0,pass,by;
-   for(pass=0;pass<9;pass++)for(by=-stp*pass/9;by<=Gs-1+stp*.5;by+=stp,rb++){var yb=Math.max(0,Math.min(Gs-1,by)),sgb=[[0,yb],[Gs-1,yb]];if(rb%2)sgb.reverse();var ob=mkStroke(sgb,0,0);if(ob)ops.push(ob)}
+   var stp=Math.max(2,Rbs*.6/f),rb=0,pass,by,NPS=lvIdx>=3?9:5;/* Cupu & Biasa 5 lapis, Hebat & Jenius 9 lapis */
+   for(pass=0;pass<NPS;pass++)for(by=-stp*pass/NPS;by<=Gs-1+stp*.5;by+=stp,rb++){var yb=Math.max(0,Math.min(Gs-1,by)),sgb=[[0,yb],[Gs-1,yb]];if(rb%2)sgb.reverse();var ob=mkStroke(sgb,0,0);if(ob)ops.push(ob)}
    }
   ops.push({k:'ph',n:'sh'});var soft=S.shadow==='soft';
   ops.push({k:'set',tool:'crayon',tip:soft?4:0,col:[46,46,52],op:soft?.03:.6,R:shR,pri:0});
@@ -1995,7 +1995,7 @@ function planAI(t,a,cf){
   /* 6) pena (allfill solid) 100%: mempertegas bentuk bagian benda */
   if(S.sharpen){ops.push({k:'ph',n:'pe'});if(lvIdx===4){
     /* pena allfill opacity 70%, warna lebih gelap dari warna spidol */
-    fillParts(.3,1,'pencil',1,.4,1,1,function(c){return darker(c,.9)});
+    fillParts(.3,1,'pencil',1,.2,1,1,function(c){return darker(c,.9)});
     /* lekukan & tepi disempurnakan dengan spidol allfill opacity 50%, warna bagian (sedikit di dalam tepi) */
     var pcg={};
     allParts.forEach(function(P){if(!P.ct||P.n<minAm||P.lab===bgLab)return;
@@ -2004,7 +2004,7 @@ function planAI(t,a,cf){
       for(var q2=j;q2<=Math.min(n-1,j+14);q2++){var q=ct[q2],dx=cxp-q[0],dy=cyp-q[1],dl=Math.hypot(dx,dy)||1,kk=Math.min(Rpc*.35/f,dl*.4)/dl;seg.push([q[0]+dx*kk,q[1]+dy*kk])}
       if(seg.length<3||inHl(seg[seg.length>>1][0],seg[seg.length>>1][1]))continue;
       var mid=seg[seg.length>>1],key=('0'+P.lab).slice(-2)+'_'+band(uAt(mid[0],mid[1]))+'_'+Math.round(Rpc*2);(pcg[key]=pcg[key]||[]).push({pts:seg})}});
-    emit(pcg,{set:function(key){var q=key.split('_');return {k:'set',tool:'pen',tip:1,col:adj(P1[+q[0]],+q[1]),op:.3,R:+q[2]/2,pri:1}},
+    emit(pcg,{set:function(key){var q=key.split('_');return {k:'set',tool:'pen',tip:1,col:adj(P1[+q[0]],+q[1]),op:.15,R:+q[2]/2,pri:1}},
      stroke:function(ch){return mkStroke(ch.pts,0,1,1)}});
    }else fillParts(.3,1,'pencil',0,1,1)}
   /* 6b) sebelum detail: sponge blur allfill opacity 50% ukuran besar sepanjang batas perubahan gradasi warna */
@@ -2025,7 +2025,7 @@ function planAI(t,a,cf){
      var ob=mkStroke(seg,0,1);if(ob)ops.push(ob)}})}
   }
   /* 6c) setelah blur: garis-garis detail digambar ulang dengan pena allfill opacity 60% */
-  if(S.sharpen){ops.push({k:'ph',n:'rd'});fillParts(.3,1,'pencil',1,lvIdx===4?.25:.6,1,2.2)}
+  if(S.sharpen){ops.push({k:'ph',n:'rd'});fillParts(.3,1,'pencil',1,lvIdx===4?.15:.6,1,2.2)}
   /* 7) pena (allfill solid) 100%: detail (mata, hidung, telinga, mulut, garis, bentuk kecil) */
   var Rglow=Math.max(2,Wpx*.012)*RS;
   if(S.detail>0){
@@ -2143,7 +2143,7 @@ function planAI(t,a,cf){
     /* maksimal 2 garis per bagian: yang kontrasnya paling tinggi */
     cands.sort(function(p1,q1){return q1.sc-p1.sc});
     cands.slice(0,2).forEach(function(cd){(plg[cd.key]=plg[cd.key]||[]).push({pts:cd.pts})})});
-   emit(plg,{set:function(key){var q=key.split('_');return {k:'set',tool:'pencil',tip:1,col:edgeCol(adj(P1[+q[0]],+q[1]),.78),op:lvIdx===4?.4:.8,R:+q[2]/2,pri:2}},
+   emit(plg,{set:function(key){var q=key.split('_');return {k:'set',tool:'pencil',tip:1,col:edgeCol(adj(P1[+q[0]],+q[1]),.78),op:lvIdx===4?.2:.8,R:+q[2]/2,pri:2}},
     stroke:function(ch){return mkStroke(ch.pts,0,2,1)}});
   }
   /* 10) finishing akhir: tepi kanan-bawah objek diberi garis pena allfill opacity 60% sesuai warna */
@@ -2193,8 +2193,12 @@ function planAI(t,a,cf){
    stroke:function(ch){return mkStroke(ch.pts,0,1)}});
   /* 12) setelah garis tepian objek: garis tepian tiap bagian objek, pena allfill opacity 20%, warna lebih gelap dari warna bagiannya */
   ops.push({k:'ph',n:'op'});
+  /* bingkai penuh: bagian yang tampak seperti latar (area besar / warna dominan, mis. langit, awan) tidak diberi garis tepi bagian */
+  var labShareU={},totU=0;
+  for(var qu=0;qu<NG;qu++)if(a.m[qu]){var lu=k1.lab[qu];if(lu!==255){labShareU[lu]=(labShareU[lu]||0)+1;totU++}}
+  function bgLike(P){return fullFr&&totU>0&&(P.n>=.04*totU||(labShareU[P.lab]||0)>=.15*totU)}
   var opg={};
-  allParts.forEach(function(P){if(!P.ct||P.n<minAm||P.lab===bgLab)return;
+  allParts.forEach(function(P){if(!P.ct||P.n<minAm||P.lab===bgLab||bgLike(P))return;
    var Rop=Math.max(1.2,.3*bd(P.w))*1.5,ct=P.ct,pcx=0,pcy=0,pcn=0;
    for(var qq=0;qq<NG;qq++)if(P.m[qq]){pcx+=qq%Gs;pcy+=(qq/Gs)|0;pcn++}
    pcx/=pcn||1;pcy/=pcn||1;
@@ -2223,7 +2227,7 @@ function planAI(t,a,cf){
   /* 13) garis tegas tipis di tepian tiap bagian: pena allfill opacity 80%, warna 10% lebih gelap dari warna bagiannya */
   ops.push({k:'ph',n:'ep'});
   var epg={};
-  allParts.forEach(function(P){if(!P.ct||P.n<minAm||P.lab===bgLab)return;
+  allParts.forEach(function(P){if(!P.ct||P.n<minAm||P.lab===bgLab||bgLike(P))return;
    var Rep=Math.max(1,.2*bd(P.w)),ct=P.ct;
    for(var s2=0;s2<ct.length-1;s2+=12){var pts=ct.slice(s2,s2+13);if(pts.length<3)continue;var mid=pts[pts.length>>1];if(inHl(mid[0],mid[1]))continue;
     var key=('0'+P.lab).slice(-2)+'_'+band(uAt(mid[0],mid[1]))+'_'+Math.round(Rep*2);(epg[key]=epg[key]||[]).push({pts:pts})}});
@@ -2415,8 +2419,8 @@ function aiBuild(t){
  if(LVPH)ops=ops.filter(function(o){return !o.ph||LVPH[o.ph]});
  if(t.ana&&t.ana.fullFr)ops=ops.filter(function(o){return o.ph!=='sh'});
  if(t.lv===4)ops.forEach(function(o){if(o.k==='set'&&o.ph&&o.ph!=='de'&&o.tool==='pencil'){o.tool='pen';o.R=Math.max(.8,o.R/2)}});
- if(t.lv===3)ops.forEach(function(o){if(o.k==='set'&&(o.ph==='tx'||o.ph==='op'||o.ph==='ep')){o.tool='pen';o.R=Math.max(.8,o.R/2);o.op=o.ph==='ep'?.5:(o.ph==='op'?.25:.4)}});
- if(t.lv===4)ops.forEach(function(o){if(o.k==='set'&&o.ph==='de')o.op=.15});
+ if(t.lv===3)ops.forEach(function(o){if(o.k==='set'&&(o.ph==='tx'||o.ph==='op'||o.ph==='ep')){o.tool='pen';o.R=Math.max(.8,o.R/2);o.op=o.ph==='ep'?.5:(o.ph==='op'?.25:.15)}});
+ if(t.lv===4)ops.forEach(function(o){if(o.k==='set'&&o.ph==='de')o.op=.1});
  var SH={bs:5,mk:3,sh:3.5,br:16,bl:4,bb:3,sp:16,pe:16,rd:4,de:8,gl:5,fb:3,cv:4,ao:3,tx:3,pl:7,ed:5,rf:2,hl:2,ol:7.2,op:7.2,ep:6,ob:3,rim:4,sd:6,sm:4,sf:3},sum={},Wp=0,Sp=0;
  ops.forEach(function(o){if(o.ph){var w=opW(o);sum[o.ph]=(sum[o.ph]||0)+w;Wp+=w}});
  Object.keys(sum).forEach(function(k){Sp+=SH[k]});
