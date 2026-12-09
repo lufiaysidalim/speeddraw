@@ -2534,65 +2534,81 @@ function aiAdvance(target){
  }
 }
 
-/* waktu finishing: 1 menit -> 3/6/9/12 dtk (Cupu/Biasa/Hebat/Jenius); selain itu 5/10/15/20 dtk */
-function aiFinSec(lv){var v=(cfg.time>0&&cfg.time<=60)?[0,3,6,9,12]:[0,5,10,15,20],x=v[lv]||0;if(cfg.time>0)x=Math.min(x,cfg.time*.25);return x}
-/* finishing: baca kanvas, cari bagian kecil / piksel yang belum terwarnai sempurna dibanding acuan, lalu perbaiki dengan kuas, spidol, dan sponge blur. Makin lama waktu, makin banyak detail yang diperbaiki */
-function aiFinOps(t,finSec){
- var a=t.ana,ops=[];if(!a||!(finSec>0)||!a.m||!a.col)return ops;
+/* waktu finishing: 1 menit -> 10/12/15/20 dtk (Cupu/Biasa/Hebat/Jenius); selain itu 15/20/30/40 dtk */
+function aiFinSec(lv){var v=(cfg.time>0&&cfg.time<=60)?[0,10,12,15,20]:[0,15,20,30,40],x=v[lv]||0;if(cfg.time>0)x=Math.min(x,cfg.time*.4);return x}
+/* finishing 4 putaran, tiap putaran membaca ulang kanvas: (1) bagian salah/kosong, (2) detail lebih halus, (3) piksel kecil, (4) haluskan goresan kasar dengan sponge blur */
+var FINRP=[{cd:.5,dl:58,cap:.015,mc:40,share:.3},{cd:.32,dl:40,cap:.005,mc:20,share:.25},{cd:.22,dl:28,cap:0,mc:12,share:.2},{smooth:1,share:.25}];
+function aiFinOps(t,dur,rnd){
+ var a=t.ana,ops=[],RP=FINRP[rnd];if(!a||!(dur>0)||!a.m||!a.col)return ops;
  var G=a.G,f=W/G,NGc=G*G,cvd=composite().getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,W).data,
   dd=draw.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,W).data,
   fl=new Uint8Array(NGc),unp=new Uint8Array(NGc),err=new Float32Array(NGc),objN=0,gx,gy,i,sx,sy,dx,dy;
  for(i=0;i<NGc;i++)if(a.m[i])objN++;
  for(gy=0;gy<G;gy++)for(gx=0;gx<G;gx++){i=gy*G+gx;if(!a.m[i])continue;
-  var cr=0,cg=0,cb=0,al=0,n=0;
-  for(sy=0;sy<3;sy++)for(sx=0;sx<3;sx++){var px=Math.min(W-1,Math.floor(gx*f+(sx+.5)*f/3)),py=Math.min(W-1,Math.floor(gy*f+(sy+.5)*f/3)),q=(py*W+px)*4;cr+=cvd[q];cg+=cvd[q+1];cb+=cvd[q+2];al+=dd[q+3];n++}
+  var cr=0,cg=0,cb=0,al=0,n=0,l1=0,l2=0;
+  for(sy=0;sy<3;sy++)for(sx=0;sx<3;sx++){var px=Math.min(W-1,Math.floor(gx*f+(sx+.5)*f/3)),py=Math.min(W-1,Math.floor(gy*f+(sy+.5)*f/3)),q=(py*W+px)*4,lm=cvd[q]*.3+cvd[q+1]*.59+cvd[q+2]*.11;cr+=cvd[q];cg+=cvd[q+1];cb+=cvd[q+2];al+=dd[q+3];l1+=lm;l2+=lm*lm;n++}
   cr/=n;cg/=n;cb/=n;al/=n;
+  if(RP.smooth){var mu=l1/n,sd=Math.sqrt(Math.max(0,l2/n-mu*mu)),tch=AIR&&AIR.fTouch&&AIR.fTouch[i];if(sd>7||tch){fl[i]=1;err[i]=sd+(tch?4:0)}continue}
   var rr=a.col[i*3],rg=a.col[i*3+1],rb=a.col[i*3+2],lR=rr*.3+rg*.59+rb*.11,lC=cr*.3+cg*.59+cb*.11,
    cd=Math.abs(rr/(lR+20)-cr/(lC+20))+Math.abs(rg/(lR+20)-cg/(lC+20))+Math.abs(rb/(lR+20)-cb/(lC+20)),dl=Math.abs(lC-lR),u=al<110;
-  if(u||(cd>.5&&lR>25)||dl>58){fl[i]=1;unp[i]=u?1:0;err[i]=u?200:cd*60+dl}}
+  if(u||(cd>RP.cd&&lR>25)||dl>RP.dl){fl[i]=1;unp[i]=u?1:0;err[i]=u?200:cd*60+dl}}
  var seen=new Uint8Array(NGc),comps=[];
  for(i=0;i<NGc;i++){if(!fl[i]||seen[i])continue;var st=[i],cells=[];seen[i]=1;
   while(st.length){var c0=st.pop();cells.push(c0);var cx=c0%G,cy=(c0/G)|0;
    for(dy=-1;dy<=1;dy++)for(dx=-1;dx<=1;dx++){var nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=G||ny>=G)continue;var n2=ny*G+nx;if(!fl[n2]||seen[n2])continue;
-    if(Math.abs(a.col[n2*3]-a.col[c0*3])+Math.abs(a.col[n2*3+1]-a.col[c0*3+1])+Math.abs(a.col[n2*3+2]-a.col[c0*3+2])>70)continue;seen[n2]=1;st.push(n2)}}
+    if(!RP.smooth&&Math.abs(a.col[n2*3]-a.col[c0*3])+Math.abs(a.col[n2*3+1]-a.col[c0*3+1])+Math.abs(a.col[n2*3+2]-a.col[c0*3+2])>70)continue;seen[n2]=1;st.push(n2)}}
   comps.push(cells)}
  function fs(pts){var cum=[0],len=0;for(var j=1;j<pts.length;j++){len+=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1]);cum.push(len)}return {k:'stroke',pts:pts,cum:cum,len:len,w:.3+len/230,pri:2}}
- var cap=Math.max(40,.015*objN),mk=new Uint8Array(NGc),items=[];
+ var cap=Math.max(RP.mc||0,(RP.cap||0)*objN),mk=new Uint8Array(NGc),items=[];
  comps.forEach(function(cells){var A=cells.length,un=0,sev=0,mr=0,mg=0,mb=0,x0=G,x1=-1,y0=G,y1=-1;
   cells.forEach(function(c){if(unp[c])un++;sev+=err[c];mr+=a.col[c*3];mg+=a.col[c*3+1];mb+=a.col[c*3+2];var x=c%G,y=(c/G)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;mk[c]=1});
-  if(A>cap&&un<.6*A){cells.forEach(function(c){mk[c]=0});return}/* bidang besar = gradasi/gaya gambar AI, dibiarkan */
-  var col=[Math.round(mr/A),Math.round(mg/A),Math.round(mb/A)],Rpx=A<=2?1.5:(A<=8?2.2:(A<=30?3.2:Math.max(4,Math.min(12,Math.sqrt(A)*f*.22)))),
-   stp=Math.max(1,Rpx*1.5/f),strokes=[],rowI=0,midRun=null;
+  if(!RP.smooth&&A>cap&&un<.6*A){cells.forEach(function(c){mk[c]=0});return}/* bidang besar = gradasi/gaya gambar AI, dibiarkan */
+  var col=RP.smooth?[128,128,128]:[Math.round(mr/A),Math.round(mg/A),Math.round(mb/A)],Rpx=A<=2?1.5:(A<=8?2.2:(A<=30?3.2:Math.max(4,Math.min(12,Math.sqrt(A)*f*.22))));
+  if(RP.smooth)Rpx=A<=8?3:(A<=40?4.5:6);
+  var stp=Math.max(1,Rpx*(RP.smooth?1.0:1.1)/f),strokes=[],rowI=0,midRun=null;
   for(var yy=y0;yy<=y1;yy+=stp,rowI++){var yi=Math.round(yy),xa=-1;
    for(var xx=x0;xx<=x1+1;xx++){var inn=xx<=x1&&mk[yi*G+xx];if(inn&&xa<0)xa=xx;
-    if(!inn&&xa>=0){var pa=[(xa+.1)*f,(yi+.5)*f],pb=[(xx-.1)*f,(yi+.5)*f];if(xx-1===xa){pa[0]=(xa+.1)*f;pb[0]=(xa+.9)*f}if(rowI%2){var tq=pa;pa=pb;pb=tq}
+    if(!inn&&xa>=0){var pa=[xa*f,(yi+.5)*f],pb=[xx*f,(yi+.5)*f];if(xx-1===xa){pa[0]=(xa+.2)*f;pb[0]=(xa+.8)*f}if(rowI%2){var tq=pa;pa=pb;pb=tq}
      var so=fs([pa,pb]);strokes.push(so);if(!midRun&&yy>=(y0+y1)/2)midRun=so;xa=-1}}}
+  if(RP.smooth){var colI=0;for(var xc=x0;xc<=x1;xc+=stp,colI++){var xi=Math.round(xc),ya=-1;
+   for(var yc=y0;yc<=y1+1;yc++){var in2=yc<=y1&&mk[yc*G+xi];if(in2&&ya<0)ya=yc;
+    if(!in2&&ya>=0){var qa=[(xi+.5)*f,ya*f],qb=[(xi+.5)*f,yc*f];if(yc-1===ya){qa[1]=(ya+.2)*f;qb[1]=(ya+.8)*f}if(colI%2){var tq2=qa;qa=qb;qb=tq2}strokes.push(fs([qa,qb]));ya=-1}}}}
   cells.forEach(function(c){mk[c]=0});
   if(!strokes.length)return;
-  items.push({sev:sev,A:A,col:col,R:Rpx,strokes:strokes,mid:midRun||strokes[strokes.length>>1]})});
+  items.push({sev:sev,A:A,col:col,R:Rpx,strokes:strokes,cells:cells.slice(),mid:midRun||strokes[strokes.length>>1]})});
  items.sort(function(p,q){return q.sev-p.sev});
- var budget=Math.max(30,finSec/.045),used=0,sel=[];
+ var budget=RP.smooth?1e9:Math.max(30,dur/.045),used=0,sel=[];
  for(i=0;i<items.length;i++){var wsum=2.6;items[i].strokes.forEach(function(o){wsum+=o.w});if(used+wsum>budget&&sel.length)break;used+=wsum;sel.push(items[i])}
- sel.filter(function(it){return it.A>30}).forEach(function(it){ops.push({k:'set',tool:'brush',tip:4,col:it.col,op:.35,R:it.R,pri:2});it.strokes.forEach(function(o){ops.push(o)})});
- sel.filter(function(it){return it.A<=30}).forEach(function(it){ops.push(it.A<=8?{k:'set',tool:'pen',tip:0,col:it.col,op:.03,R:it.R,pri:2}:{k:'set',tool:'pen',tip:4,col:it.col,op:.35,R:it.R,pri:2});it.strokes.forEach(function(o){ops.push(o)})});
- sel.filter(function(it){return it.A>=6}).forEach(function(it){ops.push({k:'set',tool:'blur',tip:1,col:[128,128,128],op:it.A>30?.3:.2,R:it.R*1.4,pri:2});var m0=it.mid,so=fs(m0.pts.map(function(p){return [p[0],p[1]]}));ops.push(so)});
+ if(RP.smooth){[3,4.5,6].forEach(function(r){var g=sel.filter(function(it){return it.R===r});if(!g.length)return;ops.push({k:'set',tool:'blur',tip:1,col:[128,128,128],op:.5,R:r,pri:2});g.forEach(function(it){it.strokes.forEach(function(o){ops.push(o)})})})}
+ else{
+ sel.filter(function(it){return it.A>30}).forEach(function(it){ops.push({k:'set',tool:'brush',tip:4,col:it.col,op:.45,R:it.R,pri:2});it.strokes.forEach(function(o){ops.push(o)})});
+ sel.filter(function(it){return it.A<=30}).forEach(function(it){ops.push(it.A<=8?{k:'set',tool:'pen',tip:0,col:it.col,op:.03,R:it.R,pri:2}:{k:'set',tool:'pen',tip:4,col:it.col,op:.5,R:it.R,pri:2});it.strokes.forEach(function(o){ops.push(o)})});
+ sel.filter(function(it){return it.A>=6}).forEach(function(it){ops.push({k:'set',tool:'blur',tip:1,col:[128,128,128],op:it.A>30?.3:.2,R:it.R*1.4,pri:2});var m0=it.mid,so=fs(m0.pts.map(function(p){return [p[0],p[1]]}));ops.push(so)})}
+ if(!RP.smooth&&AIR){if(!AIR.fTouch)AIR.fTouch=new Uint8Array(NGc);sel.forEach(function(it){it.cells.forEach(function(c){AIR.fTouch[c]=1})})}
  var s0=0;ops.forEach(function(o){o.s=s0;o.w=opW(o);s0+=o.w});
  return ops}
+/* mulai putaran finishing berikutnya; kembalikan false bila semua putaran selesai */
 function aiStartFin(R){
- R.stage=1;var fo=[];try{fo=aiFinOps(R.t,R.finSec)}catch(e){fo=[]}
+ var r=R.fRound||0;if(r>=FINRP.length)return false;
+ R.fRound=r+1;R.stage=1;var dur=Math.max(.4,R.finSec*FINRP[r].share),fo=[];try{fo=aiFinOps(R.t,dur,r)}catch(e){fo=[]}
  var s0=0;fo.forEach(function(o){s0+=o.w});
- R.ops=fo;R.total=s0;R.dur=Math.max(.5,R.finSec);R.i=0;R.cur=false;R.fin=0;R.t0=performance.now()}
+ R.ops=fo;R.total=s0;R.dur=dur;R.i=0;R.cur=false;R.fin=0;R.t0=performance.now();return true}
 function aiLoop(){
  var R=AIR;if(!R||!playing||R.skipping)return;
  var now=performance.now(),f=Math.min(1,(now-R.t0)/(R.dur*1000));
  aiAdvance(f>=1?Infinity:f*R.total);
- if(R.i>=R.ops.length){if(!R.stage&&R.finSec>0){aiStartFin(R);requestAnimationFrame(aiLoop);return}if(!R.fin)R.fin=now;if(now-R.fin>650){submit();return}}
+ if(R.i>=R.ops.length){if(R.finSec>0&&aiStartFin(R)){requestAnimationFrame(aiLoop);return}if(!R.fin)R.fin=now;if(now-R.fin>650){submit();return}}
  requestAnimationFrame(aiLoop);
 }
 function aiSkip(){
  var R=AIR;if(!R||R.skipping)return;R.skipping=true;STEPK=.5;$('submit').textContent='TUNGGU';
- /* timer ikut dipercepat: dari waktu saat LEWATI sampai waktu penuh rencana AI (R.dur), mengikuti kemajuan gambar */
- var el0=performance.now()-t0,mainEnd=R.stage?el0:Math.max(el0,R.dur*1000),finMs=R.stage?Math.max(0,R.dur*1000-(performance.now()-R.t0)):(R.finSec||0)*1000,Dsim=mainEnd+finMs;if(cfg.time>0){Dsim=Math.min(Dsim,cfg.time*1000);mainEnd=Math.min(mainEnd,Dsim)}SIMEL=el0;
+ /* timer ikut dipercepat: dari waktu saat LEWATI sampai waktu penuh rencana AI (utama + finishing), mengikuti kemajuan gambar */
+ var nw=performance.now(),el0=nw-t0,fsec=(R.finSec||0)*1000,shLeft=0,rr=R.fRound||0,k;
+ for(k=rr;k<FINRP.length;k++)shLeft+=FINRP[k].share;
+ var curLeft=R.stage?Math.max(0,R.dur*1000-(nw-R.t0)):0,
+  mainEnd=R.stage?el0:Math.max(el0,R.dur*1000),Dsim=mainEnd+curLeft+fsec*shLeft;
+ if(cfg.time>0){Dsim=Math.min(Dsim,cfg.time*1000);mainEnd=Math.min(mainEnd,Dsim)}
+ SIMEL=el0;
  /* selesaikan sisa gambar per potongan ~10 ms per frame supaya layar tidak membeku */
  (function step(){
   if(AIR!==R||!playing)return;
@@ -2602,9 +2618,12 @@ function aiSkip(){
    if(o.k==='stroke'){if(!R.cur)aiBegin(o);aiEmit(o,o.len);commit();R.cur=false}else aiDo(o);
    R.i++;
   }
-  if(R.i>=R.ops.length&&!R.stage&&R.finSec>0){aiStartFin(R);SIMEL=mainEnd}
-  var prg=R.i>=R.ops.length?1:Math.min(1,(R.ops[R.i].s||0)/(R.total||1));SIMEL=R.stage?mainEnd+(Dsim-mainEnd)*prg:el0+(mainEnd-el0)*prg;
-  if(R.i>=R.ops.length&&(R.stage||!(R.finSec>0))){SIMEL=Dsim;submit()}else requestAnimationFrame(step);
+  if(R.i>=R.ops.length&&R.finSec>0&&aiStartFin(R)){requestAnimationFrame(step);return}
+  var done=R.i>=R.ops.length,prg=done?1:Math.min(1,(R.ops[R.i].s||0)/(R.total||1));
+  if(!R.stage)SIMEL=el0+(mainEnd-el0)*prg;
+  else{var fr=0,k2;for(k2=0;k2<R.fRound-1;k2++)fr+=FINRP[k2].share;fr+=FINRP[R.fRound-1].share*prg;var fd=0;for(k2=0;k2<FINRP.length;k2++)fd+=FINRP[k2].share;
+   var f0=0;for(k2=0;k2<rr;k2++)f0+=FINRP[k2].share;SIMEL=Math.min(Dsim,mainEnd+(Dsim-mainEnd)*Math.max(0,(fr-f0))/Math.max(.001,fd-f0))}
+  if(done){SIMEL=Dsim;submit()}else requestAnimationFrame(step);
  })();
 }
 function showHumanRef(t){var rc=$('aiRef');rc.classList.remove('min');
