@@ -2255,9 +2255,9 @@ function planAI(t,a,cf){
    sdBl.forEach(function(pg){var ob=mkStroke(pg,0,1);if(ob)ops.push(ob)})}
   /* 14) sentuhan akhir: sudut kiri-atas objek diberi garis sangat tebal putih, sudut kanan-bawah garis sangat tebal warna gelap objek; spidol allfill opacity 90%, mengikuti tepi objek */
   ops.push({k:'ph',n:'rim'});
-  (function(){var n=cont.length;if(n<20)return;var iu=0,id=0,vu=1e9,vd=-1e9,j;
+  (function(){if(fullFr)return;var n=cont.length;if(n<20)return;var iu=0,id=0,vu=1e9,vd=-1e9,j;
    for(j=0;j<n;j++){var v=cont[j][0]+cont[j][1];if(v<vu){vu=v;iu=j}if(v>vd){vd=v;id=j}}
-   var Rrim=Math.max(5,.6*bd(Wpx*.6)),off=12/f/* 12 piksel kanvas ke dalam objek */,half=Math.max(5,Math.round(n*.05));
+   var Rrim=Math.max(5,.6*bd(Wpx*.6)),off=20/f/* 20 piksel kanvas ke dalam objek */,half=Math.max(5,Math.round(n*.05));
    /* busur diperpanjang sepanjang tepi yang menghadap cahaya (kiri-atas) / membelakangi (kanan-bawah), jadi bentuk gradasi mengikuti lekuk benda */
    function ext(c0,sg,lim){var e=half,mx=Math.round(n*.3);while(e<mx){var m=nrm[(c0+sg*e+n*2)%n];if(((m[0]+m[1])/Math.SQRT2)*lim<.15)break;e++}return e}
    function arc(c0,lim){var hl=ext(c0,-1,lim),hr=ext(c0,1,lim),pts=[];for(var q=-hl;q<=hr;q++){var i=(c0+q+n*2)%n,p=cont[i],m=nrm[i];pts.push([p[0]-m[0]*off,p[1]-m[1]*off])}return {pts:pts,hl:hl}}
@@ -2265,8 +2265,8 @@ function planAI(t,a,cf){
    var cd=ad[Ad.hl],lb=labAt(cd[0],cd[1],k1),cc=lb>=0&&lb<P1.length?adj(P1[lb],band(uAt(cd[0],cd[1]))):[60,60,60],cu0=au[Au.hl],lbu=labAt(cu0[0],cu0[1],k1),cu=lbu>=0&&lbu<P1.length?adj(P1[lbu],band(uAt(cu0[0],cu0[1]))):[200,200,200];
    /* putih: spidol endfill solid (opacity 0% -> solid); gelap: spidol beginfill solid (solid -> opacity 0%); lalu keduanya disapu sponge blur allfill opacity 70% */
    var cbr=cu,lbr=-1;au.forEach(function(q){var l3=labAt(q[0],q[1],k1);if(l3>=0&&l3<P1.length){var c3=adj(P1[l3],band(uAt(q[0],q[1]))),y3=c3[0]*.3+c3[1]*.59+c3[2]*.11;if(y3>lbr){lbr=y3;cbr=c3}}});
-   ops.push({k:'set',tool:'pen',tip:6,col:lighter(cbr,.2),op:0,R:Rrim*1.232,pri:0});var o1=mkStroke(au,0,0,1);if(o1){o1.flen=o1.len;ops.push(o1)}
-   ops.push({k:'set',tool:'pen',tip:7,col:[Math.round(cc[0]*.5),Math.round(cc[1]*.5),Math.round(cc[2]*.5)],op:0,R:Rrim*1.232,pri:0});var o2=mkStroke(ad,0,0,1);if(o2){o2.flen=o2.len;ops.push(o2)}
+   ops.push({k:'set',tool:'pen',tip:1,col:lighter(cbr,.2),op:.1,R:Rrim*1.848,pri:0});var o1=mkStroke(au,0,0);if(o1)ops.push(o1)
+   ops.push({k:'set',tool:'pen',tip:1,col:[Math.round(cc[0]*.5),Math.round(cc[1]*.5),Math.round(cc[2]*.5)],op:.1,R:Rrim*1.848,pri:0});var o2=mkStroke(ad,0,0);if(o2)ops.push(o2)
    ops.push({k:'set',tool:'blur',tip:1,col:[128,128,128],op:.85,R:Rrim*1.232,pri:0});
    var o3=mkStroke(au,0,0);if(o3)ops.push(o3);var o4=mkStroke(ad,0,0);if(o4)ops.push(o4)})();
   /* 14b) Jenius: sponge blur menyusuri semua tepi bagian objek supaya peralihan gelap-cerah menyatu mulus (tanpa garis pembatas tebal) */
@@ -2397,7 +2397,10 @@ function aiBuild(t){
  var a=t.ana,lv=LVS[t.lv],ops,dur=cfg.time>0?cfg.time*.97:900;dur=Math.max(4,dur);
  function total(){var s=0;ops.forEach(function(o){s+=opW(o)});return s}
  var tgt=dur/.045,cfs=[1,1.5,2.2],ci,dur0=dur;
+ var boosted=false;
  for(ci=0;ci<cfs.length;ci++){ops=planAI(t,a,cfs[ci]);
+  /* gambar bingkai penuh yang rumit (banyak warna/bagian), waktu tanpa batas: waktu 2x agar detail tertangkap */
+  if(!boosted&&a.fullFr&&AICX>=.9&&!(cfg.time>0)){boosted=true;dur*=2;dur0=dur;tgt=dur/.045}
   var w0=0;ops.forEach(function(o){if(o.k!=='stroke'||!o.pri)w0+=opW(o)});if(w0<=tgt)break}
  [2,1].forEach(function(pri){
   if(total()<=tgt)return;
