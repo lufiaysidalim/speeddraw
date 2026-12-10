@@ -325,13 +325,23 @@ button{font:inherit;cursor:pointer}
 .card{background:#fff;border-radius:calc(var(--u)*3);padding:calc(var(--u)*2.5);box-shadow:0 2px 0 rgba(0,0,0,.12);flex:1;min-height:0;display:flex;flex-direction:column}
 .card .im{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 .card img{max-width:100%;max-height:100%;display:block;border-radius:calc(var(--u)*1.5);border:1px solid #ddd}
-.card .ch{display:flex;justify-content:space-between;align-items:baseline;margin:calc(var(--u)*1) 0 calc(var(--u)*2);gap:calc(var(--u)*2)}
+.card .im{container-type:size;flex-direction:column}
+.card .im img{width:min(100cqw,100cqh);height:min(100cqw,100cqh);object-fit:contain}
+.card .im.wr{--s:min(100cqw,calc(100cqh/1.24))}
+.card .im.wr img{width:var(--s);height:var(--s);max-width:none;max-height:none}
+.card .im .rth{height:calc(var(--s)*.2);width:auto;max-width:100%;object-fit:contain;margin-bottom:calc(var(--s)*.03);border-radius:calc(var(--u)*.8);border:1px solid #ddd;flex:none}
+.rrs{display:flex;flex-direction:column;gap:calc(var(--u)*.4);margin-top:calc(var(--u)*1)}
+.rr{display:flex;justify-content:space-between;align-items:center;gap:calc(var(--u)*2)}
+.rr .rn{font-size:calc(var(--u)*3.6);font-weight:700;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.stars{flex:none;white-space:nowrap}.stars i{font-style:normal;font-size:calc(var(--u)*5.4);color:#c9c9c9;padding:0 calc(var(--u)*.3);line-height:1}.stars i.on{color:#f5a300}
+.stars.ro{opacity:.9}
+.card .ch{flex-wrap:wrap;display:flex;justify-content:space-between;align-items:baseline;margin:calc(var(--u)*1) 0 calc(var(--u)*2);gap:calc(var(--u)*2)}
 .card .ch b{font-size:calc(var(--u)*4.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .ch span{font-size:calc(var(--u)*3.6);color:#666;white-space:nowrap}
 .aiv{font-size:calc(var(--u)*3);color:#555;text-align:center;margin-top:calc(var(--u)*1.2);line-height:1.35}
 .card .cf{display:flex;justify-content:space-between;align-items:center;margin-top:calc(var(--u)*2)}
 .tmv{font-size:calc(var(--u)*4.4);color:#555;font-weight:700;white-space:nowrap}
-.stars button{background:none;border:0;font-size:calc(var(--u)*6.2);color:#c9c9c9;padding:0 calc(var(--u)*.3);line-height:1}
+.stars button{background:none;border:0;font-size:calc(var(--u)*5.4);color:#c9c9c9;padding:0 calc(var(--u)*.3);line-height:1}
 .stars button.on{color:#f5a300}
 .save{display:inline-block;border:2px solid #333;border-radius:99px;padding:calc(var(--u)*1.4) calc(var(--u)*4);font-size:calc(var(--u)*4);text-decoration:none;color:#111;font-weight:700;background:#fff}
 #rank{background:#555;color:#fff;border-radius:calc(var(--u)*4);padding:calc(var(--u)*3) calc(var(--u)*4)}
@@ -339,7 +349,7 @@ button{font:inherit;cursor:pointer}
 #rank div{display:flex;justify-content:space-between;font-size:calc(var(--u)*4.6);padding:calc(var(--u)*1) 0;border-top:1px solid rgba(255,255,255,.18)}
 </style>
 <h1>Hasil</h1>
-<p class="hint" id="resHint">Nilai gambar bersama-sama: tap bintang pada tiap gambar. Tahan gambar untuk menyimpannya.</p>
+<p class="hint" id="resHint">Tap bintang 👤 untuk menilai. Tahan gambar untuk menyimpannya.</p>
 <div class="car"><button class="nav" id="prevBtn" type="button" aria-label="Sebelumnya">&#9664;</button><div class="slide" id="slide"></div><button class="nav" id="nextBtn" type="button" aria-label="Berikutnya">&#9654;</button></div>
 <div class="dots" id="dots"></div>
 <button class="big" id="againBtn" type="button" style="margin-top:0">Main lagi</button>
@@ -2902,8 +2912,9 @@ function jScore(f,lvR,seed){
  return (.5+.5*f.match)*craft+off+nz*r}
 function jStars(f,lvR,seed){return Math.max(1,Math.min(5,1+Math.round(4*jClamp((jScore(f,lvR,seed)-.13)/.57))))}
 function jLoadImg(url){return new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im)};im.onerror=rej;im.src=url})}
-function recalc(t){var vs=(t.votes||[]).map(function(v){return v.s});if(t.hv)vs.push(t.hv);
- t.rating=vs.length?Math.round(vs.reduce(function(p,q){return p+q},0)/vs.length):0}
+function recalc(t){var vs=(t.votes||[]).map(function(v){return v.s});if(t.hvm)Object.keys(t.hvm).forEach(function(k){if(t.hvm[k])vs.push(t.hvm[k])});
+ t.rating=vs.length?Math.round(vs.reduce(function(p,q){return p+q},0)/vs.length*10)/10:0}
+function fR(v){return (Math.round(v*10)/10).toFixed(1).replace('.',',')}
 /* semua pemain AI menilai gambar pemain lain (bukan gambarnya sendiri); nilai akhir = rata-rata */
 function judgeAll(){
  if(turns.length<2||!turns.some(function(t){return t.lv}))return Promise.resolve();
@@ -2918,7 +2929,7 @@ function judgeAll(){
    var cs=[],mn=9,mx=-9;
    turns.forEach(function(t,i){if(i===j||!t.jf)return;var sc=jScore(t.jf,rt.lv,j*7+i*13+1);cs.push({t:t,sc:sc});if(sc<mn)mn=sc;if(sc>mx)mx=sc});
    cs.forEach(function(c){var ab=Math.max(1,Math.min(5,1+4*jClamp((c.sc-.13)/.57))),rl=mx-mn>.02?1+4*(c.sc-mn)/(mx-mn):ab;
-    c.t.votes.push({by:rt.name,s:Math.max(1,Math.min(5,Math.round(.75*ab+.25*rl)))})})});
+    c.t.votes.push({by:rt.name,i:j,s:Math.max(1,Math.min(5,Math.round(.75*ab+.25*rl)))})})});
   turns.forEach(recalc)});
  return Promise.race([work,guard]).catch(function(){})}
 function submit(timeUp){
@@ -2944,29 +2955,43 @@ $('homeYa').addEventListener('click',function(){
  snd('tap');renderSetup();show('setup')});
 $('againBtn').addEventListener('click',function(){snd('tap');renderSetup();show('setup')});
 
-function jInfo(t){if(!t.votes||!t.votes.length)return '';
- var p=t.jf?'<br>Cocok '+Math.round(t.jf.match*100)+'% · Bagus '+Math.round(t.jf.beauty*100)+'% · Halus '+Math.round(t.jf.halus*100)+'%'+(t.jf.eff!=null?' · Detail '+Math.round(t.jf.eff*100)+'%':''):'';
- return '<div class="aiv">🤖 '+t.votes.map(function(v){return esc(v.by)+' '+v.s+'★'}).join(' · ')+(t.hv?' · Manusia '+t.hv+'★':'')+p+'</div>'}
+function jInfo(t){if(!t.jf)return '';
+ return '<div class="aiv">Cocok '+Math.round(t.jf.match*100)+'% · Bagus '+Math.round(t.jf.beauty*100)+'% · Halus '+Math.round(t.jf.halus*100)+'%'+(t.jf.eff!=null?' · Detail '+Math.round(t.jf.eff*100)+'%':'')+'</div>'}
+/* penilai = semua pemain lain (bukan pembuat gambar): AI otomatis, manusia tap bintangnya sendiri */
+function raterRows(t,ti){var h='';
+ turns.forEach(function(rt,i){if(i===ti)return;
+  var cur=0,isAI=!!rt.lv;
+  if(isAI){(t.votes||[]).forEach(function(v){if(v.i===i||(v.i==null&&v.by===rt.name))cur=v.s})}else cur=(t.hvm&&t.hvm[i])||0;
+  h+='<div class="rr"><span class="rn">'+(isAI?'🤖 ':'👤 ')+esc(rt.name)+'</span><span class="stars'+(isAI?' ro':'')+'" data-r="'+i+'">';
+  for(var k=1;k<=5;k++)h+=isAI?'<i class="'+(cur>=k?'on':'')+'">★</i>':'<button type="button" data-s="'+k+'" class="'+(cur>=k?'on':'')+'" aria-label="'+k+' bintang">★</button>';
+  h+='</span></div>'});
+ return h}
+function refThumb(t){var src=t.refSrc;if(!src||(t.refKind!=='upload'&&t.refKind!=='icon-svg'))return null;
+ var iw=src.width||src.naturalWidth,ih=src.height||src.naturalHeight;if(!iw||!ih)return null;
+ var cv=document.createElement('canvas'),sc=Math.min(1,240/Math.max(iw,ih));cv.width=Math.max(1,Math.round(iw*sc));cv.height=Math.max(1,Math.round(ih*sc));cv.className='rth';
+ try{var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(src,0,0,cv.width,cv.height)}catch(e){return null}
+ return cv}
 var ri=0;
 function renderResult(keepIdx){
  var multi=turns.length>1,n=turns.length+(multi?1:0);
  if(!keepIdx)ri=0;if(ri>n-1)ri=n-1;
  $('resHint').style.display=multi?'block':'none';
- if(multi&&turns.some(function(x){return x.votes&&x.votes.length}))$('resHint').textContent='AI sudah menilai gambar pemain lain. Tap bintang untuk menambah suara manusia (dirata-rata). Tahan gambar untuk menyimpannya.';
+ if(multi&&turns.some(function(x){return x.votes&&x.votes.length}))$('resHint').textContent='Tap bintang 👤 untuk menilai. Tahan gambar untuk menyimpannya.';
  var sl=$('slide');sl.innerHTML='';
  if(ri<turns.length){
   var t=turns[ri],c=document.createElement('div');c.className='card';
-  var stars='';if(multi){stars='<div class="stars">';for(var s=1;s<=5;s++)stars+='<button type="button" data-s="'+s+'" class="'+(t.rating>=s?'on':'')+'" aria-label="'+s+' bintang">★</button>';stars+='</div>'}
-  c.innerHTML='<div class="im"><img alt="Gambar '+esc(t.word)+' oleh '+esc(t.name)+'" src="'+t.img+'"></div><div class="ch"><b>'+esc(t.name)+'</b><span>'+esc(t.theme)+' · '+esc(t.word)+'</span></div><div class="cf">'+(stars||'<span></span>')+'<span class="tmv">⏱ '+fmtT(t.ms||0)+'</span></div>'+jInfo(t);
-  if(multi)c.querySelector('.stars').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
-   var v=+b.dataset.s;t.hv=(t.hv===v)?0:v;recalc(t);if(t.hv){snd('star',t.hv);vib(10)}renderResult(true)});
+  var th=refThumb(t);
+  c.innerHTML='<div class="im'+(th?' wr':'')+'"><img alt="Gambar '+esc(t.word)+' oleh '+esc(t.name)+'" src="'+t.img+'"></div><div class="ch"><b>'+esc(t.name)+'</b><span>'+esc(t.theme)+' · '+esc(t.word)+'</span><span class="tmv">⏱ '+fmtT(t.ms||0)+(multi&&t.rating?' · ★'+fR(t.rating):'')+'</span></div>'+jInfo(t)+(multi?'<div class="rrs">'+raterRows(t,ri)+'</div>':'');
+  if(th){var imw=c.querySelector('.im');imw.insertBefore(th,imw.firstChild)}
+  if(multi)c.querySelector('.rrs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+   var r=+b.parentNode.dataset.r,v=+b.dataset.s;t.hvm=t.hvm||{};t.hvm[r]=(t.hvm[r]===v)?0:v;recalc(t);if(t.hvm[r]){snd('star',t.hvm[r]);vib(10)}renderResult(true)});
   sl.appendChild(c);
  }else{
   var sorted=turns.slice().sort(function(a,b){return b.rating-a.rating});
   var h='<div class="card rk">';
   if(sorted[0].rating>0){var top=sorted.filter(function(x){return x.rating===sorted[0].rating});
-   h+='<div id="win">🏆 '+top.map(function(x){return esc(x.name)}).join(' &amp; ')+' · '+sorted[0].rating+' ★</div>'}
-  h+='<div id="rank"><h3>Peringkat</h3>'+sorted.map(function(x,i){return '<div><span>'+(i+1)+'. '+esc(x.name)+'</span><span>'+x.rating+' ★</span></div>'}).join('')+'</div></div>';
+   h+='<div id="win">🏆 '+top.map(function(x){return esc(x.name)}).join(' &amp; ')+' · '+fR(sorted[0].rating)+' ★</div>'}
+  h+='<div id="rank"><h3>Peringkat</h3>'+sorted.map(function(x,i){return '<div><span>'+(i+1)+'. '+esc(x.name)+'</span><span>'+fR(x.rating)+' ★</span></div>'}).join('')+'</div></div>';
   sl.innerHTML=h;
  }
  $('prevBtn').disabled=ri<=0;$('nextBtn').disabled=ri>=n-1;
