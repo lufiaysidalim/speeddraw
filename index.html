@@ -2287,22 +2287,18 @@ function planAI(t,a,cf){
      (smg[key]=smg[key]||[]).push({pts:run})})});
    emit(smg,{set:function(key){var q=key.split('_'),cc2=q[0].split(',').map(Number);return {k:'set',tool:'pen',tip:1,col:cc2,op:.4,R:+q[1]/2,pri:1,keep:1}},
     stroke:function(ch){return mkStroke(ch.pts,0,1)}})}
-  /* Hebat: detail halus (termasuk bentuk sangat kecil) diisi spidol allfill opacity 40% dengan warna asli gambar (cluster halus) */
-  if(lvIdx===3){ops.push({k:'ph',n:'dt'});
-   var dtg={};
-   partsOf(k2,k2.c.length,2).forEach(function(P){if(P.n>.05*tot||P.lab>=P2.length)return;
-    var Rq=Math.max(.9,.2*bd(P.w)),x0=Gs,x1=-1,y0=Gs,y1=-1,q;
-    for(q=0;q<NG;q++)if(P.m[q]){var qx=q%Gs,qy=(q/Gs)|0;if(qx<x0)x0=qx;if(qx>x1)x1=qx;if(qy<y0)y0=qy;if(qy>y1)y1=qy}
-    var stpf=Math.max(.35,Rq*.55/f),rowI=0,c0=P2[P.lab],key=c0.map(Math.round).join(',')+'_'+Math.round(Rq*2);
-    for(var yy2=y0;yy2<=y1;yy2+=stpf,rowI++){var yi=Math.round(yy2),xa=-1;
-     for(var xx2=x0;xx2<=x1+1;xx2++){var inn=xx2<=x1&&P.m[yi*Gs+xx2];
-      if(inn&&xa<0)xa=xx2;
-      if(!inn&&xa>=0){var sgf=[[xa,yi],[xx2-1,yi]];if(rowI%2)sgf.reverse();if(sgf[0][0]===sgf[1][0])sgf[1][0]+=.4;(dtg[key]=dtg[key]||[]).push({pts:sgf});xa=-1}}}
-    /* garis tepi tipis tiap bentuk detail, warna asli: bentuk kecil lebih tegas */
-    var Re=Math.max(.8,.12*bd(P.w)),ke=P.lab+'e_'+Math.round(Re*2);
-    partRuns(P,14).forEach(function(run){if(run.length>=3&&!hlRun(run)){var kk2=c0.map(Math.round).join(',')+'_'+Math.round(Re*2);(dtg[kk2]=dtg[kk2]||[]).push({pts:run})}})});
-   emit(dtg,{set:function(key){var q=key.split('_');return {k:'set',tool:'pen',tip:1,col:q[0].split(',').map(Number),op:.4,R:+q[1]/2,pri:1,keep:1}},
-    stroke:function(ch){return mkStroke(ch.pts,0,1)}})}
+  /* Hebat: sponge blur penghalus detail kasar: (1) menyusuri tepi tiap bagian, opacity 45%; (2) menyapu baris-baris di dalam objek, opacity 30%, ukuran kecil */
+  if(lvIdx===3){ops.push({k:'ph',n:'hs'});
+   var Rhs=Math.max(3,.5*bd(Wpx*.6));
+   ops.push({k:'set',tool:'blur',tip:1,col:[128,128,128],op:.45,R:Rhs,pri:1});
+   allParts.forEach(function(P){if(!P.ct||P.n<minAm||P.lab===bgLab)return;var ob=mkStroke(P.ct,0,1);if(ob)ops.push(ob)});
+   if(cont){var oc=mkStroke(cont,0,1);if(oc)ops.push(oc)}
+   ops.push({k:'set',tool:'blur',tip:1,col:[128,128,128],op:.3,R:Math.max(2.5,Rhs*.7),pri:1});
+   var sthh=Math.max(1,Math.max(2.5,Rhs*.7)*.9/f),rwh=0;
+   for(var yh=bb.y0;yh<=bb.y1;yh+=sthh,rwh++){var yih=Math.round(yh),xah=-1;
+    for(var xh=bb.x0;xh<=bb.x1+1;xh++){var inh=xh<=bb.x1&&a.m[yih*Gs+xh]&&k1.lab[yih*Gs+xh]!==bgLab;
+     if(inh&&xah<0)xah=xh;
+     if(!inh&&xah>=0){if(xh-1-xah>=2){var sgh=[[xah,yih],[xh-1,yih]];if(rwh%2)sgh.reverse();var oh=mkStroke(sgh,0,0);if(oh)ops.push(oh)}xah=-1}}}}
   /* 13b) Jenius: gradasi terang (tepi menghadap kiri-atas) dan gelap (tepi menghadap kanan-bawah) mengikuti lekuk tepi benda DAN tiap bagiannya; makin tegak lurus ke arah cahaya makin kuat, lalu disapu sponge blur mengikuti tepi */
   if(false&&lvIdx===4){/* gradasi tepi (sd) dinonaktifkan */ops.push({k:'ph',n:'sd'});
    var sdg={},sdBl=[],Robj=Math.max(5,.5*bd(Wpx*.6));
@@ -2485,14 +2481,14 @@ function aiBuild(t){
  /* beri tiap fase waktu tetap: bayangan, kuas, blur, spidol, pena tegas, detail 15% masing-masing; cahaya 10% */
  var cph=null,ph=[];ops.forEach(function(o){if(o.k==='ph'){cph=o.n;return}o.ph=cph;ph.push(o)});ops=ph;
  /* tiap level berhenti di langkah tertentu: Cupu hanya kuas; Biasa sampai spidol; Hebat sampai pena; Jenius sampai sempurna */
- var LVPH={1:{bs:1,mk:1,br:1},2:{bs:1,mk:1,sh:1,br:1,bl:1,sp:1},3:{bs:1,mk:1,sh:1,br:1,bl:1,sp:1,tx:1,op:1,ep:1,dt:1}}[t.lv];
+ var LVPH={1:{bs:1,mk:1,br:1},2:{bs:1,mk:1,sh:1,br:1,bl:1,sp:1},3:{bs:1,mk:1,sh:1,br:1,bl:1,sp:1,tx:1,op:1,ep:1,hs:1}}[t.lv]/* Hebat: detail halus (dt) dihapus, diganti penghalus blur (hs) */;
  if(LVPH)ops=ops.filter(function(o){return !o.ph||LVPH[o.ph]});
  if(t.ana&&t.ana.fullFr)ops=ops.filter(function(o){return o.ph!=='sh'});
  if(t.lv===4)ops=ops.filter(function(o){return o.ph!=='ep'&&o.ph!=='rim'&&o.ph!=='ol'&&o.ph!=='op'&&o.ph!=='sm'&&o.ph!=='sf'});/* Jenius: proses 16-22 dihapus (tepi objek, tepi bagian, garis tepi tipis, gradasi tepi, busur, penghalus, sapuan akhir) */
  if(t.lv===4)ops.forEach(function(o){if(o.k==='set'&&o.ph&&o.ph!=='de'&&o.tool==='pencil'){o.tool='pen';o.R=Math.max(.8,o.R/2)}});
  if(t.lv===3)ops.forEach(function(o){if(o.k==='set'&&!o.keep&&(o.ph==='tx'||o.ph==='op'||o.ph==='ep')){o.tool='pen';o.R=Math.max(.8,o.R/2);o.op=o.ph==='ep'?.5:(o.ph==='op'?.25:.15)}});
  if(t.lv===4)ops.forEach(function(o){if(o.k==='set'&&o.ph==='de')o.op=.1});
- var SH={bs:5,mk:3,sh:3.5,br:16,bl:4,bb:3,sp:16,pe:16,rd:4,de:8,gl:5,fb:3,cv:4,ao:3,tx:3,pl:7,ed:5,rf:2,hl:2,ol:7.2,op:7.2,ep:6,ob:3,dt:14,rim:4,sd:6,sm:4,sf:3},sum={},Wp=0,Sp=0;
+ var SH={bs:5,mk:3,sh:3.5,br:16,bl:4,bb:3,sp:16,pe:16,rd:4,de:8,gl:5,fb:3,cv:4,ao:3,tx:3,pl:7,ed:5,rf:2,hl:2,ol:7.2,op:7.2,ep:6,ob:3,dt:14,hs:8,rim:4,sd:6,sm:4,sf:3},sum={},Wp=0,Sp=0;
  ops.forEach(function(o){if(o.ph){var w=opW(o);sum[o.ph]=(sum[o.ph]||0)+w;Wp+=w}});
  Object.keys(sum).forEach(function(k){Sp+=SH[k]});
  ops.forEach(function(o){if(o.ph&&Sp)o.sc=SH[o.ph]/Sp*Wp/sum[o.ph]});
@@ -2538,7 +2534,7 @@ function aiAdvance(target){
 /* waktu finishing: 1 menit -> 10/12/15/20 dtk (Cupu/Biasa/Hebat/Jenius); selain itu 15/20/30/40 dtk */
 function aiFinSec(lv){var v=(cfg.time>0&&cfg.time<=60)?[0,10,12,15,20]:[0,15,20,30,40],x=v[lv]||0;if(cfg.time>0)x=Math.min(x,cfg.time*.4);return x}
 /* finishing 4 putaran, tiap putaran membaca ulang kanvas: (1) bagian salah/kosong, (2) detail lebih halus, (3) piksel kecil, (4) haluskan goresan kasar dengan sponge blur */
-var FINRP=[{cd:.5,dl:58,cap:.015,mc:40,share:.3,hi:.65},{cd:.32,dl:40,cap:.005,mc:20,share:.25,hi:.5},{cd:.22,dl:28,cap:0,mc:12,share:.2,hi:.4},{smooth:1,share:.25,hi:.5}];
+var FINRP=[{cd:.5,dl:58,cap:.015,mc:40,share:.55,hi:.65},{smooth:1,share:.45,hi:.5}];/* putaran detail halus & piksel kecil dihapus: tersisa (1) bagian salah/kosong, (2) haluskan goresan kasar */
 /* opacity kuas/spidol/sponge finishing: 0~65% saja; makin parah kesalahannya & makin kecil alat, makin kuat (maks per putaran = hi) */
 var FINOPMAX=.65;function finOp(it,hi,small){var e=Math.min(1,(it.sev/Math.max(1,it.A))/120),o=.06+e*(Math.min(hi,FINOPMAX)-.06);if(small)o*=.8;return Math.max(0,Math.min(FINOPMAX,o))}
 function aiFinOps(t,dur,rnd){
