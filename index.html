@@ -890,7 +890,8 @@ stroke.addEventListener('wheel',function(e){
 },{passive:false});
 
 /* ---------- game flow ---------- */
-var AILV=['Manusia','AI Cupu','AI Biasa','AI Hebat','AI Jenius'];
+var AILV=['Manusia','AI Cupu','AI Biasa','AI Hebat','AI Jenius','AI Sketsa'];/* indeks 5 = Sketsa (paling bawah), urutan tampil: Sketsa, Cupu, Biasa, Hebat, Jenius */
+var LVORD=[0,5,1,2,3,4];
 var cfg={names:['Pemain 1','Pemain 2'],lv:[0,0],time:60,custom:false,customMin:3,theme:'Acak',mode:'beda',up:null,item:''};
 var turns=[],ti2=0;
 var AIR=null;
@@ -1727,7 +1728,7 @@ function darker(c,k){return [Math.round(c[0]*k),Math.round(c[1]*k),Math.round(c[
 function lighter(c,k){return [Math.round(c[0]+(255-c[0])*k),Math.round(c[1]+(255-c[1])*k),Math.round(c[2]+(255-c[2])*k)]}
 function hueShift(c,dh){var h=rgb2hsv(c[0],c[1],c[2]);return hsv(((h[0]+dh)%1+1)%1,Math.min(1,h[1]*1.05),h[2])}
 function planAI(t,a,cf){
- var lv=LVS[t.lv],lvIdx=t.lv,f=W/a.G,ops=[],i;
+ var lv=LVS[t.lv===5?1:t.lv],lvIdx=t.lv,f=W/a.G,ops=[],i;
  var k1=kmeans(a,lv.K),k2=kmeans(a,lv.K2);
  var P1=k1.c.map(function(c){return c});
  var P2=k2.c;
@@ -1929,6 +1930,91 @@ function planAI(t,a,cf){
    shRows.push([[Math.max(1,shCx-hw),yj],[Math.min(Gs-2,shCx+hw),yj+rnd(-.2,.2)]])}
   /* bingkai penuh (foto/pemandangan, atau ikon dengan latar penuh): langkah awal = menyapu seluruh kanvas dengan kuas warna dasar dominan (biasanya warna langit); pengganti bayangan crayon */
   var fullFr=!!(a.full||bgLab>=0||fullBox);a.fullFr=fullFr;
+  /* ===== AI Sketsa: hanya sketsa tegas tepi objek & tepi bagian yang kontrasnya dominan. Spidol ~15 px: (1) abu 30%, (2) ditimpa warna asli 20%. Tanpa gradasi, tanpa sponge ===== */
+  if(lvIdx===5){ops=[];ops.push({k:'ph',n:'sk'});
+   var skI=[],skCol=function(c){return Math.sqrt(Math.pow(c[0]-255,2)+Math.pow(c[1]-255,2)+Math.pow(c[2]-255,2))},
+    skD=function(c1,c2){return Math.sqrt(Math.pow(c1[0]-c2[0],2)+Math.pow(c1[1]-c2[1],2)+Math.pow(c1[2]-c2[2],2))},
+    skLm=function(c){return c[0]*.3+c[1]*.59+c[2]*.11},skO=[[2,0],[-2,0],[0,2],[0,-2],[2,2],[-2,-2],[2,-2],[-2,2]];
+   /* tepi objek (siluet): hanya bila bukan bingkai penuh dan warnanya cukup kontras terhadap latar putih */
+   if(false&&!fullFr&&cont&&nrm){var skCur=null;
+    var skFl=function(){if(skCur&&skCur.pts.length>2)skI.push(skCur);skCur=null};
+    chunksOf(0,12,1).forEach(function(ch){var lb=labAt(ch.c[0],ch.c[1],k1);
+     if(lb>=P1.length||skCol(P1[lb])<45){skFl();return}
+     /* sambung potongan berurutan (warna sama) jadi satu goresan utuh agar tidak ada manik di sambungan */
+     if(skCur&&skCur.lab===lb)skCur.pts=skCur.pts.concat(ch.pts.slice(1));else{skFl();skCur={lab:lb,pts:ch.pts.slice()}}});
+    skFl()}
+   /* detail: deteksi tepi (Sobel + penipisan + hysteresis) langsung dari warna acuan -> garis tepi bagian & detail objek mengikuti garis tepi gambar acuan */
+   var skM=new Float32Array(NG),skC=[],skV=[],skgx=new Float32Array(NG),skgy=new Float32Array(NG),ci3,xx3,yy3;
+   var skBg=(a.bgc&&!a.full)?a.bgc:[255,255,255];var skAt=function(x,y,c3,cen){if(x<0||y<0||x>=Gs||y>=Gs)return cen;var q=y*Gs+x;return a.m[q]?a.col[q*3+c3]:(fullFr?cen:skBg[c3])};
+   for(yy3=0;yy3<Gs;yy3++)for(xx3=0;xx3<Gs;xx3++){var q3=yy3*Gs+xx3;if(!a.m[q3])continue;
+    var sgx=0,sgy=0;
+    for(ci3=0;ci3<3;ci3++){var cen=a.col[q3*3+ci3];
+     var gxv=-skAt(xx3-1,yy3-1,ci3,cen)-2*skAt(xx3-1,yy3,ci3,cen)-skAt(xx3-1,yy3+1,ci3,cen)+skAt(xx3+1,yy3-1,ci3,cen)+2*skAt(xx3+1,yy3,ci3,cen)+skAt(xx3+1,yy3+1,ci3,cen),
+      gyv=-skAt(xx3-1,yy3-1,ci3,cen)-2*skAt(xx3,yy3-1,ci3,cen)-skAt(xx3+1,yy3-1,ci3,cen)+skAt(xx3-1,yy3+1,ci3,cen)+2*skAt(xx3,yy3+1,ci3,cen)+skAt(xx3+1,yy3+1,ci3,cen);
+     sgx+=gxv*(ci3===1?.59:ci3===0?.3:.11)*3;sgy+=gyv*(ci3===1?.59:ci3===0?.3:.11)*3;
+     skM[q3]+=(gxv*gxv+gyv*gyv)}
+    skM[q3]=Math.sqrt(skM[q3])/4/1.3;skgx[q3]=sgx;skgy[q3]=sgy}
+   var skVals=[];for(ci3=0;ci3<NG;ci3++)if(skM[ci3]>0)skVals.push(skM[ci3]);skVals.sort(function(p1,p2){return p1-p2});
+   var skPc=function(p1){return skVals.length?skVals[Math.min(skVals.length-1,Math.floor(skVals.length*p1))]:0};
+   var Thi=Math.max(16,skPc(.84)),Tlo=Math.max(7,skPc(.55)),skK=new Uint8Array(NG);
+   /* penipisan (non-maximum suppression) searah gradien */
+   for(yy3=1;yy3<Gs-1;yy3++)for(xx3=1;xx3<Gs-1;xx3++){var q4=yy3*Gs+xx3,mv=skM[q4];if(mv<Tlo)continue;
+    var ang=Math.atan2(skgy[q4],skgx[q4])*57.2958;if(ang<0)ang+=180;
+    var dx4=0,dy4=1;if(ang<22.5||ang>=157.5){dx4=1;dy4=0}else if(ang<67.5){dx4=1;dy4=1}else if(ang<112.5){dx4=0;dy4=1}else{dx4=-1;dy4=1}
+    if(mv>=skM[(yy3+dy4)*Gs+xx3+dx4]&&mv>=skM[(yy3-dy4)*Gs+xx3-dx4])skK[q4]=1}
+   /* hysteresis: tepi lemah dipakai hanya bila tersambung ke tepi kuat */
+   var skS=new Uint8Array(NG),stk=[];
+   for(ci3=0;ci3<NG;ci3++)if(skK[ci3]&&skM[ci3]>=Thi){skS[ci3]=1;stk.push(ci3)}
+   while(stk.length){var c5=stk.pop(),cx5=c5%Gs,cy5=(c5/Gs)|0;
+    for(var oy=-1;oy<=1;oy++)for(var ox=-1;ox<=1;ox++){var nx5=cx5+ox,ny5=cy5+oy;if(nx5<0||ny5<0||nx5>=Gs||ny5>=Gs)continue;var n5=ny5*Gs+nx5;if(skK[n5]&&!skS[n5]){skS[n5]=1;stk.push(n5)}}}
+   /* hubungkan sel tepi jadi goresan panjang */
+   var skVis=new Uint8Array(NG),skN=function(c,wide){var o=[],cx6=c%Gs,cy6=(c/Gs)|0,rr6=wide?2:1;for(var oy2=-rr6;oy2<=rr6;oy2++)for(var ox2=-rr6;ox2<=rr6;ox2++){if(!ox2&&!oy2)continue;if(!wide&&0)continue;var nx6=cx6+ox2,ny6=cy6+oy2;if(nx6<0||ny6<0||nx6>=Gs||ny6>=Gs)continue;var n6=ny6*Gs+nx6;if(skS[n6]&&!skVis[n6]){if(wide&&Math.abs(ox2)<=1&&Math.abs(oy2)<=1)continue;o.push(n6)}}return o},skE=[];
+   var order=[];for(ci3=0;ci3<NG;ci3++)if(skS[ci3])order.push(ci3);
+   order.sort(function(p1,p2){return skN(p1).length-skN(p2).length});
+   order.forEach(function(c0){if(skVis[c0])return;var ch=[c0];skVis[c0]=1;var cur=c0;
+    for(;;){var nb2=skN(cur);if(!nb2.length)nb2=skN(cur,1);if(!nb2.length)break;
+     nb2.sort(function(p1,p2){return skN(p1).length-skN(p2).length||skM[p2]-skM[p1]});cur=nb2[0];skVis[cur]=1;ch.push(cur)}
+    if(ch.length<3)return;
+    var pts2=ch.map(function(c){return [c%Gs,(c/Gs)|0]}),sm2=pts2,sp2;
+    for(sp2=0;sp2<3;sp2++)sm2=sm2.map(function(pt,k,arr){if(k===0||k===arr.length-1)return pt;var p0=arr[Math.max(0,k-2)],p1=arr[k-1],p3=arr[k+1],p4=arr[Math.min(arr.length-1,k+2)];return [(p0[0]+p1[0]+pt[0]+p3[0]+p4[0])/5,(p0[1]+p1[1]+pt[1]+p3[1]+p4[1])/5]});
+    var sr=0,sg2=0,sb2=0,sm=0;ch.forEach(function(c){var gl=Math.hypot(skgx[c],skgy[c])||1,ux=skgx[c]/gl*2,uy=skgy[c]/gl*2,cx7=c%Gs,cy7=(c/Gs)|0,bestc=c,bl=1e9,sg;
+     for(sg=-1;sg<=1;sg+=2){var qx7=Math.round(cx7+ux*sg),qy7=Math.round(cy7+uy*sg);if(qx7<0||qy7<0||qx7>=Gs||qy7>=Gs)continue;var q7=qy7*Gs+qx7;if(!a.m[q7])continue;var l7=a.col[q7*3]*.3+a.col[q7*3+1]*.59+a.col[q7*3+2]*.11;if(l7<bl){bl=l7;bestc=q7}}
+     sr+=a.col[bestc*3];sg2+=a.col[bestc*3+1];sb2+=a.col[bestc*3+2];sm+=skM[c]});
+    skE.push({pts:sm2,col:[Math.round(sr/ch.length),Math.round(sg2/ch.length),Math.round(sb2/ch.length)],R:sm/ch.length>=Thi*1.3?7.5:5,str:sm/ch.length*ch.length})});
+   skE.sort(function(p1,p2){return p2.str-p1.str});skE=skE.slice(0,1600);
+   skE.forEach(function(e){skI.push({lab:-1,pts:e.pts,col:e.col,R:e.R})});
+   skI.forEach(function(it){if(!it.col)it.col=P1[it.lab];if(!it.R)it.R=7.5});
+   /* (1) spidol abu 30% (15 px untuk garis utama, lebih tipis untuk detail halus), (2) ditimpa spidol warna asli 20% */
+   var skStart=ops.length;
+   [7.5,5].forEach(function(Rg){var any=false;skI.forEach(function(it){if(it.R!==Rg)return;if(!any){ops.push({k:'set',tool:'pen',tip:1,col:[110,110,110],op:.3,R:Rg+2.5,pri:1});any=true}var o=mkStroke(it.pts,0,1);if(o)ops.push(o)})});
+   var skG={};skI.forEach(function(it){var k5=it.col.map(function(v){return Math.round(v/16)*16}).join(',')+'_'+(it.R>6?6:4);/* warna: 12 px (kuat) / 8 px (lemah) */(skG[k5]=skG[k5]||[]).push(it)});
+   emit(skG,{set:function(key){var q=key.split('_');return {k:'set',tool:'pen',tip:1,col:q[0].split(',').map(Number),op:.6,R:+q[1],pri:1}},stroke:function(it){return mkStroke(it.pts,0,1)}});
+   var shStart=ops.length;
+   /* warna kasar: kuas 40 px, opacity 40%, hanya abu-abu (terang -> gelap) mengikuti terang-gelap acuan, sapuan sejajar diagonal kiri-bawah -> kanan-atas */
+   var shGr=[235,195,155,115,75,40],shG={},shSp=Math.max(4,Math.ceil(40/f*1.4142)),shLv=function(l){var b=0,bd2=1e9;shGr.forEach(function(g,k){var d=Math.abs(g-l);if(d<bd2){bd2=d;b=k}});return b},cc2;
+   for(cc2=2;cc2<2*Gs-2;cc2+=shSp){
+    var t0=Math.max(0,cc2-Gs+1),t1=Math.min(cc2,Gs-1),run3=null,pend=[];
+    var flush=function(){if(run3&&run3.n>=1){var key6=String(run3.lv),tr=Math.ceil(20/(f*1.4142)),ax,ay,bx,by;
+      /* tidak saling menumpuk: ujung sapuan dimundurkan sebesar radius kuas, sehingga ujung bulat pas di batas bagian; bagian pendek = satu cap saja */
+      if(run3.n>2*tr+1){ax=run3.x0+tr;ay=run3.y0-tr;bx=run3.x1-tr;by=run3.y1+tr}else{ax=bx=(run3.x0+run3.x1)/2;ay=by=(run3.y0+run3.y1)/2}
+      if(ax===bx&&ay===by)bx+=.01;
+      (shG[key6]=shG[key6]||[]).push({pts:[[ax,ay],[bx,by]]})}run3=null};
+    for(var tt=t0;tt<=t1;tt++){var xx6=tt,yy6=cc2-tt,q6=yy6*Gs+xx6;
+     if(!a.m[q6]){flush();continue}
+     /* terang rata-rata di sekitar titik (jendela 5 sel sepanjang garis) agar tidak berisik */
+     var ls=0,ln=0;for(var w6=-3;w6<=3;w6++){var xw=xx6+w6,yw=yy6-w6;if(xw<0||yw<0||xw>=Gs||yw>=Gs)continue;var qw=yw*Gs+xw;if(!a.m[qw])continue;ls+=a.col[qw*3]*.3+a.col[qw*3+1]*.59+a.col[qw*3+2]*.11;ln++}
+     var lv6=shLv(ls/(ln||1));
+     if(run3&&run3.lv===lv6){run3.x1=xx6;run3.y1=yy6;run3.n++}else{flush();run3={lv:lv6,x0:xx6,y0:yy6,x1:xx6,y1:yy6,n:1}}}
+    flush()}
+   emit(shG,{set:function(key){return {k:'set',tool:'brush',tip:1,col:[shGr[+key],shGr[+key],shGr[+key]],op:.4,R:20,pri:1}},stroke:function(it){return mkStroke(it.pts,0,1)}});
+   /* sapuan sponge (blur) ke seluruh kanvas, opacity 100% (solid) */
+   ops.push({k:'set',tool:'blur',tip:1,col:[128,128,128],op:1,R:40,pri:0});
+   /* 3 putaran: mendatar, tegak, mendatar */
+   for(var spPass=0;spPass<3;spPass++){var spRow=0;
+    for(var ysp=0;ysp<=Gs-1+4;ysp+=Math.max(4,Math.round(48/f)),spRow++){var yq=Math.min(Gs-1,ysp),sgp=spPass===1?[[yq,0],[yq,Gs-1]]:[[0,yq],[Gs-1,yq]];if(spRow%2)sgp.reverse();var osp=mkStroke(sgp,0,0);if(osp)ops.push(osp)}}
+   /* urutan: kuas abu -> sponge seluruh kanvas -> sketsa abu -> sketsa warna */
+   var skPart=ops.splice(skStart,shStart-skStart);ops=ops.concat(skPart);
+   return ops}
   if(fullFr){ops.push({k:'ph',n:'bs'});
    var bc=(a.full&&a.bgc)?a.bgc:(bgLab>=0?P1[bgLab]:(fbLab>=0?P1[fbLab]:(a.bgc||[128,128,128]))),Rbs=50;
    ops.push({k:'set',tool:'brush',tip:0,col:[bc[0],bc[1],bc[2]],op:1,R:Rbs,pri:0});
@@ -2474,7 +2560,7 @@ function aiSizeFor(R,tl){
 }
 var AICX=1;
 function aiBuild(t){
- var a=t.ana,lv=LVS[t.lv],ops,finSec=aiFinSec(t.lv),dur=cfg.time>0?cfg.time*.97-finSec:900;dur=Math.max(4,dur);
+ var a=t.ana,lv=LVS[t.lv===5?1:t.lv],ops,finSec=aiFinSec(t.lv),dur=cfg.time>0?cfg.time*.97-finSec:900;dur=Math.max(4,dur);
  function total(){var s=0;ops.forEach(function(o){s+=opW(o)});return s}
  var tgt=dur/.045,cfs=[1,1.5,2.2],ci,dur0=dur;
  var boosted=false;
@@ -2491,14 +2577,14 @@ function aiBuild(t){
  /* beri tiap fase waktu tetap: bayangan, kuas, blur, spidol, pena tegas, detail 15% masing-masing; cahaya 10% */
  var cph=null,ph=[];ops.forEach(function(o){if(o.k==='ph'){cph=o.n;return}o.ph=cph;ph.push(o)});ops=ph;
  /* tiap level berhenti di langkah tertentu: Cupu hanya kuas; Biasa sampai spidol; Hebat sampai pena; Jenius sampai sempurna */
- var LVPH={1:{bs:1,mk:1,br:1},2:{bs:1,mk:1,sh:1,br:1,bl:1,sp:1},3:{bs:1,mk:1,sh:1,br:1,bl:1,sp:1,tx:1,op:1,ep:1,hs:1}}[t.lv]/* Hebat: detail halus (dt) dihapus, diganti penghalus blur (hs) */;
+ var LVPH={1:{bs:1,mk:1,br:1},2:{bs:1,mk:1,sh:1,br:1,bl:1,sp:1},3:{bs:1,mk:1,sh:1,br:1,bl:1,sp:1,tx:1,op:1,ep:1,hs:1},5:{sk:1}}[t.lv]/* Hebat: detail halus (dt) dihapus, diganti penghalus blur (hs) */;
  if(LVPH)ops=ops.filter(function(o){return !o.ph||LVPH[o.ph]});
  if(t.ana&&t.ana.fullFr)ops=ops.filter(function(o){return o.ph!=='sh'});
  if(t.lv===4)ops=ops.filter(function(o){return o.ph!=='ep'&&o.ph!=='rim'&&o.ph!=='ol'&&o.ph!=='op'&&o.ph!=='sm'&&o.ph!=='sf'});/* Jenius: proses 16-22 dihapus (tepi objek, tepi bagian, garis tepi tipis, gradasi tepi, busur, penghalus, sapuan akhir) */
  if(t.lv===4)ops.forEach(function(o){if(o.k==='set'&&o.ph&&o.ph!=='de'&&o.tool==='pencil'){o.tool='pen';o.R=Math.max(.8,o.R/2)}});
  if(t.lv===3)ops.forEach(function(o){if(o.k==='set'&&!o.keep&&(o.ph==='tx'||o.ph==='op'||o.ph==='ep')){o.tool='pen';o.R=Math.max(.8,o.R/2);o.op=o.ph==='ep'?.5:(o.ph==='op'?.25:.15)}});
  if(t.lv===4)ops.forEach(function(o){if(o.k==='set'&&o.ph==='de')o.op=.1});
- var SH={bs:5,mk:3,sh:3.5,br:16,bl:4,bb:3,sp:16,pe:16,rd:4,de:8,gl:5,fb:3,cv:4,ao:3,tx:3,pl:7,ed:5,rf:2,hl:2,ol:7.2,op:7.2,ep:6,ob:3,dt:14,hs:8,rim:4,sd:6,sm:4,sf:3},sum={},Wp=0,Sp=0;
+ var SH={bs:5,mk:3,sh:3.5,br:16,bl:4,bb:3,sp:16,pe:16,rd:4,de:8,gl:5,fb:3,cv:4,ao:3,tx:3,pl:7,ed:5,rf:2,hl:2,ol:7.2,op:7.2,ep:6,ob:3,dt:14,hs:8,sk:6,rim:4,sd:6,sm:4,sf:3},sum={},Wp=0,Sp=0;
  ops.forEach(function(o){if(o.ph){var w=opW(o);sum[o.ph]=(sum[o.ph]||0)+w;Wp+=w}});
  Object.keys(sum).forEach(function(k){Sp+=SH[k]});
  ops.forEach(function(o){if(o.ph&&Sp)o.sc=SH[o.ph]/Sp*Wp/sum[o.ph]});
@@ -2665,7 +2751,7 @@ function startAI(t){
 
 function setLv(i,v){
  cfg.lv[i]=v;
- if(/^(Pemain \d+|AI (Cupu|Biasa|Hebat|Jenius)( \d+)?)$/.test((cfg.names[i]||'').trim())||!(cfg.names[i]||'').trim()){
+ if(/^(Pemain \d+|AI (Sketsa|Cupu|Biasa|Hebat|Jenius)( \d+)?)$/.test((cfg.names[i]||'').trim())||!(cfg.names[i]||'').trim()){
   var nm=v?AILV[v]:'Pemain '+(i+1);
   if(v&&cfg.names.some(function(x,j){return j!==i&&(x||'').trim()===nm}))nm+=' '+(i+1);
   cfg.names[i]=nm}
@@ -2675,7 +2761,7 @@ function renderSetup(){
  var pl=$('plist');pl.innerHTML='';
  cfg.names.forEach(function(n,i){
   var r=document.createElement('div');r.className='prow';
-  r.innerHTML='<input type="text" maxlength="14" aria-label="Nama pemain '+(i+1)+'" value="'+esc(n)+'"><select aria-label="Jenis pemain '+(i+1)+'">'+AILV.map(function(l,k){return '<option value="'+k+'"'+(cfg.lv[i]===k?' selected':'')+'>'+l+'</option>'}).join('')+'</select><button type="button" aria-label="Hapus pemain">×</button>';
+  r.innerHTML='<input type="text" maxlength="14" aria-label="Nama pemain '+(i+1)+'" value="'+esc(n)+'"><select aria-label="Jenis pemain '+(i+1)+'">'+LVORD.map(function(k){return '<option value="'+k+'"'+(cfg.lv[i]===k?' selected':'')+'>'+AILV[k]+'</option>'}).join('')+'</select><button type="button" aria-label="Hapus pemain">×</button>';
   r.querySelector('input').addEventListener('input',function(e){cfg.names[i]=e.target.value});
   r.querySelector('select').addEventListener('change',function(e){setLv(i,+e.target.value)});
   r.querySelector('button').addEventListener('click',function(){if(cfg.names.length>1){cfg.names.splice(i,1);cfg.lv.splice(i,1);renderSetup()}});
