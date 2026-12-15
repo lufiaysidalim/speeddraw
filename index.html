@@ -222,7 +222,7 @@ button{font:inherit;cursor:pointer}
 #game #tips [data-tip="6"]{order:5}#game #tips [data-tip="7"]{order:6}#game #tips [data-tip="2"]{order:7}#game #tips [data-tip="5"]{order:8}
 #game #tools{left:calc(var(--g)*1107);top:calc(var(--g)*121);grid-template-columns:calc(var(--g)*90);row-gap:calc(var(--g)*30.5);column-gap:0}
 #game #tools .ib{width:calc(var(--g)*90);height:calc(var(--g)*90);border-width:calc(var(--g)*5);border-radius:calc(var(--g)*24)}
-#game #tools [data-tool="brush"]{order:4}#game #tools [data-tool="bucket"]{order:5}#game #tools [data-tool="spray"]{order:6}#game #tools [data-tool="eraser"]{order:7}#game #tools [data-tool="blur"]{order:8}
+#game #tools [data-tool="pencil"]{order:1}#game #tools [data-tool="pen"]{order:2}#game #tools [data-tool="brush"]{order:3}#game #tools [data-tool="spray"]{order:4}#game #tools [data-tool="bucket"]{order:5}#game #tools [data-tool="smudge"]{order:6}#game #tools [data-tool="eraser"]{order:7}#game #tools [data-tool="blur"]{order:8}
 #game #wheel{left:calc(var(--g)*1245);top:calc(var(--g)*136);width:calc(var(--g)*262);height:calc(var(--g)*262)}
 #game #mark{width:calc(var(--g)*32);height:calc(var(--g)*32);margin:calc(var(--g)*-16) 0 0 calc(var(--g)*-16)}
 #game .sw{width:calc(var(--g)*45);height:calc(var(--g)*45);border-radius:calc(var(--g)*4)}
@@ -292,11 +292,11 @@ button{font:inherit;cursor:pointer}
   <div id="tools">
     <button class="ib sel" data-tool="pencil" type="button" aria-label="Pensil"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z" fill="#f5c542" stroke="#111"/><path d="M16 5l1.8-1.8a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L19 8z" fill="#e57373" stroke="#111"/><path d="M4 20l1-4 3 3z" fill="#fff" stroke="#111"/></svg></button>
     <button class="ib" data-tool="pen" type="button" aria-label="Spidol"><svg viewBox="0 0 24 24"><path d="M5 19l1-4 9-9 3 3-9 9z" fill="#fff" stroke="#111"/><path d="M15 6l2-2a1.5 1.5 0 0 1 2 0l1 1a1.5 1.5 0 0 1 0 2l-2 2z" fill="#d32f2f" stroke="#111"/><path d="M5 19l1-4 3 3z" fill="#d32f2f" stroke="#111"/></svg></button>
-    <button class="ib" data-tool="crayon" type="button" aria-label="Crayon"><svg viewBox="0 0 24 24"><path d="M5 19l1-4 9-9 3 3-9 9z" fill="#fb8c00" stroke="#111"/><path d="M15 6l2-2a1.5 1.5 0 0 1 2 0l1 1a1.5 1.5 0 0 1 0 2l-2 2z" fill="#fff" stroke="#111"/><path d="M5 19l1-4 3 3z" fill="#e65100" stroke="#111"/></svg></button>
-    <button class="ib" data-tool="eraser" type="button" aria-label="Penghapus"><svg viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="2.5" y="7.5" width="19" height="9" rx="1.8" fill="#fff" stroke="#111"/><rect x="2.5" y="7.5" width="12" height="9" rx="1.8" fill="#1e88e5" stroke="#111"/></g></svg></button>
     <button class="ib" data-tool="brush" type="button" aria-label="Kuas cat air"><svg viewBox="0 0 24 24"><path d="M20 4 11 13" stroke="#8d5a2b" stroke-width="2.6"/><path d="M11 13c-3 0-4 2-4.5 5 3 .5 5-.5 5.5-3z" fill="#1565c0" stroke="#111"/></svg></button>
-    <button class="ib" data-tool="bucket" type="button" aria-label="Ember cat"><svg viewBox="0 0 24 24"><path d="M5 11l7-7 7 7-6 6a2 2 0 0 1-2.8 0z" fill="#fff" stroke="#111"/><path d="M19 14c1.5 2 2 3 2 4a2 2 0 0 1-4 0c0-1 .5-2 2-4z" fill="#1e88e5" stroke="#111"/></svg></button>
+    <button class="ib" data-tool="eraser" type="button" aria-label="Penghapus"><svg viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="2.5" y="7.5" width="19" height="9" rx="1.8" fill="#fff" stroke="#111"/><rect x="2.5" y="7.5" width="12" height="9" rx="1.8" fill="#1e88e5" stroke="#111"/></g></svg></button>
     <button class="ib" data-tool="spray" type="button" aria-label="Spray cat"><svg viewBox="0 0 24 24"><rect x="8" y="9" width="8" height="12" rx="1.6" fill="#29b6f6" stroke="#111"/><rect x="10" y="5" width="4" height="4" fill="#fff" stroke="#111"/><path d="M5 6h3M5 3.5l2.5 1.5M5 8.5l2.5-1.5" stroke="#111"/></svg></button>
+    <button class="ib" data-tool="bucket" type="button" aria-label="Ember cat"><svg viewBox="0 0 24 24"><path d="M5 11l7-7 7 7-6 6a2 2 0 0 1-2.8 0z" fill="#fff" stroke="#111"/><path d="M19 14c1.5 2 2 3 2 4a2 2 0 0 1-4 0c0-1 .5-2 2-4z" fill="#1e88e5" stroke="#111"/></svg></button>
+    <button class="ib" data-tool="smudge" type="button" aria-label="Smudge (sapu campur warna)"><svg viewBox="0 0 24 24"><path d="M3 18c3-1 5-2.500 7-5" stroke="#e57373" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M3 15c3 0 5-2 7-4" stroke="#fdd835" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/><path d="M10 14c1.500-3 3.500-8 6.500-9.500 1.800-.9 3.500.8 2.700 2.600-.9 2-1.700 3.800-3.300 6.400-1.200 2-4 2.700-5.900.5z" fill="#ffcc80" stroke="#111"/></svg></button>
     <button class="ib" data-tool="blur" type="button" aria-label="Blur"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="11" rx="4.5" fill="#fdd835" stroke="#111"/><circle cx="8" cy="11" r="1" fill="#f9a825" stroke="none"/><circle cx="13" cy="14" r="1.2" fill="#f9a825" stroke="none"/><circle cx="17" cy="10.5" r=".9" fill="#f9a825" stroke="none"/></svg></button>
   </div>
   <div id="tips"></div>
@@ -564,7 +564,7 @@ var GR=new Uint8Array(65536),WN=new Uint8Array(65536);
 /* Every tool gives: radius multiplier (rm), solid level (ss), min size under light pressure (pmin), texture (tex).
    pencil = reference. marker = 2x size, 70%. crayon = 2x (same width as marker), 85%, waxy grain. brush (watercolour) = 3x, 40%, wet edge. */
 var CFG={pencil:{rm:1,ss:1,pmin:.3,tex:0},pen:{rm:2,ss:.7,pmin:.75,tex:0},crayon:{rm:2,ss:.85,pmin:.6,tex:1},
- brush:{rm:3,ss:.4,pmin:.45,tex:2},eraser:{rm:2,ss:1,pmin:.5,tex:0},blur:{rm:2,ss:1,pmin:.5,tex:0},spray:{rm:3,ss:1,pmin:.6,tex:0},bucket:{rm:1,ss:1,pmin:1,tex:0}};
+ brush:{rm:3,ss:.4,pmin:.45,tex:2},eraser:{rm:2,ss:1,pmin:.5,tex:0},blur:{rm:2,ss:1,pmin:.5,tex:0},smudge:{rm:2,ss:1,pmin:.5,tex:0},spray:{rm:3,ss:1,pmin:.6,tex:0},bucket:{rm:1,ss:1,pmin:1,tex:0}};
 function baseDia(){var sw=$('szS').offsetWidth,st=$('stage').offsetWidth||1;return Math.max(1.5,sizeF*sw/st*W)}
 function sizePx(){return baseDia()}
 function tcfg(){return CFG[tool]||CFG.pencil}
@@ -573,7 +573,7 @@ var DB=[W,W,-1,-1];
 function dbReset(){DB[0]=W;DB[1]=W;DB[2]=-1;DB[3]=-1}
 function clearRect2(buf,b,v,ch){if(!b||b[2]<b[0])return;var n=ch?4:1,x0=b[0]*n,x1=(b[2]+1)*n;for(var y=b[1];y<=b[3];y++)buf.fill(v,y*W*n+x0,y*W*n+x1)}
 var Dm=new Float32Array(W*W),simg=sctx.createImageData(W,W),dimg=null,baseImg=null,blurImg=null;
-var SR=1,SPM=1,SEO=1,SS=1,PT=0,TEX=0,SM=0,SCOL=[0,0,0],PROG=0,FLEN=360;
+var SR=1,SPM=1,SEO=1,SS=1,PT=0,TEX=0,SM=0,SCOL=[0,0,0],PROG=0,FLEN=360,SMP=null,SMR=0,SMW=1;
 
 /* alpha of a pixel for the 8 tips. t = distance from stroke centre / radius, q = progress along the stroke (0..1)
    tip0 solid | 1 flat, follows opacity | 2 solid outline | 3 solid edge, centre follows opacity | 4 solid centre, edge follows opacity
@@ -618,7 +618,7 @@ function blurData(src,r){
 }
 function beginStroke(){
  var c=tcfg();SR=radius();SPM=c.pmin;SS=c.ss;SEO=Math.min(1,Math.max(.01,opF*c.ss));TEX=c.tex;PT=tip;SCOL=curRGB();
- SM=tool==='eraser'?1:tool==='blur'?2:0;PROG=0;FLEN=360;
+ SM=tool==='eraser'?1:tool==='blur'?2:tool==='smudge'?3:0;PROG=0;FLEN=360;SMP=null;
  if(AIR&&AIR.dmb){clearRect2(Dm,AIR.dmb,1e9,0)}else Dm.fill(1e9);
  dbReset();
  if(SM){baseImg=undoS[undoS.length-1].img;dimg=new ImageData(new Uint8ClampedArray(baseImg.data),W,W);
@@ -627,6 +627,25 @@ function beginStroke(){
    else{blurImg=blurData(baseImg.data,br);if(AIR)AIR.bc={r:br,img:blurImg}}}}
  else if(AIR&&AIR.sib){clearRect2(simg.data,AIR.sib,0,1)}else simg.data.fill(0);
 }
+/* smudge: kuas membawa "cat" (patch warna) yang ikut terseret: tiap dab, piksel dicampur dengan warna yang dibawa (kekuatan = profil tip x opacity: solid = tegas, opacity rendah = lembut/mengabur), lalu warna yang dibawa menyerap sedikit warna kanvas di bawahnya */
+function smDab(cx,cy,ri,x0,y0,x1,y1,pr,q){
+ var dd=dimg.data,ocx=Math.round(cx),ocy=Math.round(cy),x,y,c;
+ if(!SMP){SMR=Math.ceil(SR)+3;SMW=2*SMR+1;SMP=new Float32Array(SMW*SMW*4);
+  for(y=0;y<SMW;y++)for(x=0;x<SMW;x++){var gx=ocx+x-SMR,gy=ocy+y-SMR,pj=(y*SMW+x)*4;if(gx<0||gy<0||gx>=W||gy>=W)continue;var gi=(gy*W+gx)*4,ga=dd[gi+3]/255;SMP[pj]=dd[gi]*ga;SMP[pj+1]=dd[gi+1]*ga;SMP[pj+2]=dd[gi+2]*ga;SMP[pj+3]=ga}
+  return}
+ for(y=y0;y<=y1;y++)for(x=x0;x<=x1;x++){
+  var dx=x+.5-cx,dy=y+.5-cy,d=Math.sqrt(dx*dx+dy*dy);if(d>ri+1.6)continue;
+  var px=x-ocx+SMR,py=y-ocy+SMR;if(px<0||py<0||px>=SMW||py>=SMW)continue;
+  var pi=(py*SMW+px)*4,j=(y*W+x)*4,al=dd[j+3]/255,c0=dd[j]*al,c1=dd[j+1]*al,c2=dd[j+2]*al;
+  /* 1) kuas menyerap warna kanvas di bawahnya, 2) mengendapkan warna yang dibawa (kekuatan = tip x opacity) */
+  SMP[pi]=SMP[pi]*.72+c0*.28;SMP[pi+1]=SMP[pi+1]*.72+c1*.28;SMP[pi+2]=SMP[pi+2]*.72+c2*.28;SMP[pi+3]=SMP[pi+3]*.72+al*.28;
+  if(d<=ri+1){var a=profA(d/ri,d,ri,x,y,q,pr);
+   if(a>0){var st=1-Math.pow(1-Math.min(.999,a),.45),ca=SMP[pi+3];
+    if(ca>.003){var w=st*Math.min(1,ca*1.5),kr=SMP[pi]/ca,kg=SMP[pi+1]/ca,kb=SMP[pi+2]/ca,r0=al>.003?dd[j]:kr,g0=al>.003?dd[j+1]:kg,b0=al>.003?dd[j+2]:kb;
+     dd[j]=r0*(1-w)+kr*w;dd[j+1]=g0*(1-w)+kg*w;dd[j+2]=b0*(1-w)+kb*w;
+     /* alpha tidak pernah dikurangi: smudge hanya mencampur / menyebarkan cat, tidak menghapus */
+     if(ca>al)dd[j+3]=(al+(ca-al)*st)*255}}}}
+}
 function dab(cx,cy,pr){
  var ri=pr==null?SR:Math.max(.6,SR*(SPM+(1-SPM)*pr)),
   x0=Math.max(0,Math.floor(cx-ri-2)),x1=Math.min(W-1,Math.ceil(cx+ri+2)),y0=Math.max(0,Math.floor(cy-ri-2)),y1=Math.min(W-1,Math.ceil(cy+ri+2));
@@ -634,7 +653,8 @@ function dab(cx,cy,pr){
  if(x0<DB[0])DB[0]=x0;if(y0<DB[1])DB[1]=y0;if(x1>DB[2])DB[2]=x1;if(y1>DB[3])DB[3]=y1;
  var q=PROG/FLEN;if(q>1)q=1;
  var sd=simg.data,dd=dimg?dimg.data:null,bd=baseImg?baseImg.data:null,bl=blurImg,lim=ri+1;
- for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){
+ if(SM===3){smDab(cx,cy,ri,x0,y0,x1,y1,pr,q)}
+ else for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){
   var dx=x+.5-cx,dy=y+.5-cy,d=Math.sqrt(dx*dx+dy*dy),k=y*W+x,t=d/ri;
   if(d>lim||t>=Dm[k])continue;Dm[k]=t;
   var a=profA(t,d,ri,x,y,q,pr),i=k*4;
@@ -821,7 +841,7 @@ function abortStroke(){
 }
 function commit(){
  if(!down)return;down=false;clearInterval(sprayT);if(AIR)flushDefer();
- var colored=shape||(tool!=='eraser'&&tool!=='blur');
+ var colored=shape||(tool!=='eraser'&&tool!=='blur'&&tool!=='smudge');
  if(shape&&shape!=='line')finalizeShape(curP||start);
  else if(colored){
   if(AIR&&!shape){var b=DB;if(b[2]>=b[0]){var bw=b[2]-b[0]+1,bh=b[3]-b[1]+1;dctx.drawImage(stroke,b[0],b[1],bw,bh,b[0],b[1],bw,bh)}}
@@ -2023,10 +2043,10 @@ function planAI(t,a,cf){
    for(pass=0;pass<NPS;pass++)for(by=-stp*pass/NPS;by<=Gs-1+stp*.5;by+=stp,rb++){var yb=Math.max(0,Math.min(Gs-1,by)),sgb=[[0,yb],[Gs-1,yb]];if(rb%2)sgb.reverse();var ob=mkStroke(sgb,0,0);if(ob)ops.push(ob)}
    }
   ops.push({k:'ph',n:'sh'});var soft=S.shadow==='soft';
-  ops.push({k:'set',tool:'crayon',tip:soft?4:0,col:[46,46,52],op:soft?.03:.6,R:shR,pri:0});
+  ops.push({k:'set',tool:'brush',tip:1,col:[46,46,52],op:.7,R:shR,pri:0});/* bayangan: kuas allfill opacity 70% (pengganti crayon) */
   shRows.forEach(function(r){var o=mkStroke(r,lv.wob*.4,0);if(o)ops.push(o)});
   /* bayangan jatuh lebih kuat: lapis kedua lebih gelap, lebih sempit dan dekat objek; tepi luar tetap memudar */
-  if(soft&&S.detail>0){ops.push({k:'set',tool:'crayon',tip:4,col:[30,30,36],op:.03,R:shR*.75,pri:0});
+  if(soft&&S.detail>0){ops.push({k:'set',tool:'brush',tip:1,col:[30,30,36],op:.7,R:shR*.75,pri:0});
    shRows.forEach(function(r,i){if(i>=shRows.length-Math.max(2,Math.ceil(shRows.length/2)))return;
     var mx0=(r[0][0]+r[1][0])/2,hw0=(r[1][0]-r[0][0])/2*.72,o=mkStroke([[mx0-hw0,r[0][1]-.4],[mx0+hw0,r[1][1]-.4]],lv.wob*.3,0);if(o)ops.push(o)})}
   /* 3) kuas (infill solid, opacity 0%) warna dasar, ukuran 250% tebal dasar mengikuti lebar tiap bagian + gradasi */
@@ -2595,7 +2615,7 @@ function aiBuild(t){
  return {ops:ops,total:s,dur:Math.max(4,dur0*AICX*Math.max(.15,shUse/shAll)),finSec:finSec};
 }
 function aiBegin(o){
- if(tool==='eraser'||tool==='blur')pushUndo();if(tool!=='blur')AIR.bc=null;down=true;beginStroke();if(o.flen)FLEN=Math.max(1,o.flen);var R=AIR;R.cur=true;R.pj=1;R.sp=o.pts[0].slice();
+ if(tool==='eraser'||tool==='blur'||tool==='smudge')pushUndo();if(tool!=='blur')AIR.bc=null;down=true;beginStroke();if(o.flen)FLEN=Math.max(1,o.flen);var R=AIR;R.cur=true;R.pj=1;R.sp=o.pts[0].slice();
  if(tool==='spray'){spray(R.sp)}else dab(R.sp[0],R.sp[1],R.sp[2]==null?null:R.sp[2]);
 }
 function aiStepPt(a,b){if(tool==='spray'){PROG+=Math.hypot(b[0]-a[0],b[1]-a[1]);spray(b)}else seg(a,b)}
