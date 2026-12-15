@@ -1518,6 +1518,8 @@ return IC;})();
 /* icon database -> reference bitmap (works offline) */
 var FLAT3D={'Alam':1,'Profesi':1,'Tempat':1};/* emboss 3D hanya untuk objek tunggal, bukan pemandangan/profesi/tempat */
 function icBmp(svg){return new Promise(function(ok){var im=new Image();
+ /* beri ukuran eksplisit: SVG yang hanya punya viewBox ukuran bawaannya 300x150 di sebagian browser -> gambar gepeng */
+ if(!/<svg[^>]*\swidth=/.test(svg))svg=svg.replace('<svg ','<svg width="288" height="288" ');
  im.onload=function(){try{var c=document.createElement('canvas');c.width=c.height=288;c.getContext('2d').drawImage(im,0,0,288,288);ok(c)}catch(e){ok(null)}};
  im.onerror=function(){ok(null)};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
 /* ikon yang warnanya memenuhi bingkai (hampir tanpa area transparan) ditandai bingkai penuh */
